@@ -70,6 +70,7 @@ export default function CriarTratamentoScreen({
   medicamentos = [],
   onVoltar,
   onAddMedicamento,
+  onEditarMedicamento,
   onCancelar,
   onCriarTratamento,
 }) {
@@ -307,9 +308,11 @@ export default function CriarTratamentoScreen({
 
             medicamentos.map((item) => (
 
-              <View
+              <TouchableOpacity
                 key={item.id}
                 style={styles.cardMedicamento}
+                onPress={() => onEditarMedicamento && onEditarMedicamento(item)}
+                activeOpacity={0.75}
               >
 
                 <View style={styles.iconeMedicamento}>
@@ -332,14 +335,14 @@ export default function CriarTratamentoScreen({
                   </Text>
 
                   <Text style={styles.detalhesMedicamento}>
-                    {item.horarios.join(' - ')}
-                    {item.horarios.length > 0 ? ' - ' : ''}
-                    {formatarDias(item.diasSemana)}
+                    {item.horarios.length > 0
+                      ? `${item.horarios.join(' - ')} - ${formatarDias(item.diasSemana)}`
+                      : 'Toque para definir horários'}
                   </Text>
 
                 </View>
 
-              </View>
+              </TouchableOpacity>
 
             ))
 

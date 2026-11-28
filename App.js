@@ -1,5 +1,5 @@
 
-import React, { useState } from "react";
+import React, { useState, useEffect } from "react";
 
 import Splash from "./screens/Splash/Splash";
 
@@ -12,6 +12,11 @@ import MedicamentosScreen from "./screens/Medicamentos/MedicamentosScreen";
 import AdicionarMedicamentoScreen from "./screens/Medicamentos/AdicionarMedicamentoScreen";
 import DetalhesMedicamentoScreen from "./screens/Medicamentos/DetalhesMedicamentoScreen";
 import BulaScreen from "./screens/Medicamentos/BulaScreen";
+
+import TratamentosScreen from "./screens/Tratamento/TratamentosScreen";
+import CriarTratamentoScreen from "./screens/Tratamento/CriarTratamento";
+import EditarTratamentoScreen from "./screens/Tratamento/EditarTratamento";
+import ConfigurarHorariosScreen from "./screens/Tratamento/ConfigurarHorarios";
 
 import BottomNavBar from "./components/BottomNavBar";
 
@@ -42,12 +47,21 @@ import {
   Text,
   StyleSheet,
   Dimensions,
+  Alert,
 } from "react-native";
 
 import colors from "./theme/colors";
 import radius from "./theme/radius";
 import spacing from "./theme/spacing";
 import typography from "./theme/typography";
+import {
+  listarTratamentos,
+  criarTratamento,
+  atualizarTratamento,
+  deletarTratamento,
+} from "./services/tratamentoService";
+
+const TODOS_OS_DIAS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"];
 
 const { width, height } = Dimensions.get("window");
 
@@ -110,6 +124,143 @@ export default function App() {
   const [telaFichaMedica, setTelaFichaMedica] = useState(false);
   const [telaHistorico, setTelaHistorico] = useState(false);
   const [telaCalendario, setTelaCalendario] = useState(false);
+
+    // ----- Tratamentos -----
+  const [tratamentos, setTratamentos] = useState([]);
+  const [carregandoTratamentos, setCarregandoTratamentos] = useState(false);
+  const [telaCriarTratamento, setTelaCriarTratamento] = useState(false);
+  const [telaEditarTratamento, setTelaEditarTratamento] = useState(false);
+  const [tratamentoEmEdicao, setTratamentoEmEdicao] = useState(null);
+  const [medicamentosRascunho, setMedicamentosRascunho] = useState([]);
+  const [medicamentosEdicao, setMedicamentosEdicao] = useState([]);
+  const [telaHorarios, setTelaHorarios] = useState(false);
+  const [medicamentoEmHorarios, setMedicamentoEmHorarios] = useState(null);
+
+  useEffect(() => {
+    if (abaAtual === "medicamentos" && onboardingFinalizado && !telaLogin) {
+      carregarTratamentos();
+    }
+  }, [abaAtual, onboardingFinalizado, telaLogin]);
+
+  async function carregarTratamentos() {
+    setCarregandoTratamentos(true);
+    try {
+      setTratamentos(await listarTratamentos());
+    } catch (e) {
+      console.log("Erro ao carregar tratamentos:", e?.response?.data || e.message);
+    } finally {
+      setCarregandoTratamentos(false);
+    }
+  }
+
+  // Criar
+  function abrirCriarTratamento() {
+    setMedicamentosRascunho([]);
+    setTelaCriarTratamento(true);
+  }
+
+  function fecharCriarTratamento() {
+    setTelaHorarios(false);
+    setTelaCriarTratamento(false);
+    setTelaAdicionarMedicamento(false);
+    setMedicamentosRascunho([]);
+  }
+
+  async function handleCriarTratamento(dados) {
+    await criarTratamento(dados); // se falhar, a tela mostra o alerta de erro
+    fecharCriarTratamento();
+    await carregarTratamentos();
+  }
+
+  // Editar
+  function abrirEditarTratamento(tratamento) {
+    setTratamentoEmEdicao(tratamento);
+    setMedicamentosEdicao(tratamento.medicamentos || []);
+    setTelaEditarTratamento(true);
+  }
+
+  function fecharEditarTratamento() {
+    setTelaHorarios(false);
+    setTelaEditarTratamento(false);
+    setTelaAdicionarMedicamento(false);
+    setTratamentoEmEdicao(null);
+    setMedicamentosEdicao([]);
+  }
+
+  async function handleSalvarEdicao(dados) {
+    await atualizarTratamento(dados.id_tratamento, dados);
+    fecharEditarTratamento();
+    await carregarTratamentos();
+  }
+
+  async function handleDeletarTratamento(id) {
+    await deletarTratamento(id);
+    fecharEditarTratamento();
+    await carregarTratamentos();
+  }
+
+  // Medicamentos dentro do tratamento (serve para criar e editar)
+    function adicionarMedicamentoAoTratamento(m) {
+    const editando = telaEditarTratamento;
+    const lista = editando ? medicamentosEdicao : medicamentosRascunho;
+    const setLista = editando ? setMedicamentosEdicao : setMedicamentosRascunho;
+    const cd = m.cd_remedio || m.id;
+
+    if (lista.some((i) => i.cd_remedio === cd)) {
+      Alert.alert("Atenção", "Este medicamento já está no tratamento.");
+      return;
+    }
+
+    const novo = {
+      id: `novo-${Date.now()}`,
+      cd_remedio: cd,
+      nome: m.nome,
+      dosagem: m.concentracao || m.dosagem || "",
+      quantidade: 1,
+      horarios: [],
+      diasSemana: TODOS_OS_DIAS,
+      notificar: true,
+    };
+
+    setLista([...lista, novo]);
+    setTelaAdicionarMedicamento(false);
+
+    // Abre direto a tela de horários e dias do medicamento recém-adicionado
+    setMedicamentoEmHorarios(novo);
+    setTelaHorarios(true);
+  }
+
+  function aoTocarMedicamento(item) {
+    Alert.alert(item.nome || "Medicamento", "O que deseja fazer?", [
+      { text: "Cancelar", style: "cancel" },
+      {
+        text: "Horários e dias",
+        onPress: () => {
+          setMedicamentoEmHorarios(item);
+          setTelaHorarios(true);
+        },
+      },
+      {
+        text: "Remover do tratamento",
+        style: "destructive",
+        onPress: () => {
+          const setLista = telaEditarTratamento ? setMedicamentosEdicao : setMedicamentosRascunho;
+          setLista((lista) => lista.filter((i) => i.id !== item.id));
+        },
+      },
+    ]);
+  }
+
+  function salvarHorarios(atualizado) {
+    const setLista = telaEditarTratamento ? setMedicamentosEdicao : setMedicamentosRascunho;
+    setLista((lista) => lista.map((i) => (i.id === atualizado.id ? atualizado : i)));
+    fecharHorarios();
+  }
+
+  function fecharHorarios() {
+    setTelaHorarios(false);
+    setMedicamentoEmHorarios(null);
+  }
 
   // Splash
   if (splash) {
@@ -419,6 +570,8 @@ export default function App() {
     );
   }
 
+  
+
   // Lembretes
   if (telaLembretes) {
     return (
@@ -462,6 +615,74 @@ export default function App() {
     );
   }
 
+  // Criar tratamento
+  if (telaCriarTratamento) {
+    const escondeForm = telaAdicionarMedicamento || telaHorarios;
+    return (
+      <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, display: escondeForm ? "none" : "flex" }}>
+          <CriarTratamentoScreen
+            medicamentos={medicamentosRascunho}
+            onVoltar={fecharCriarTratamento}
+            onCancelar={fecharCriarTratamento}
+            onAddMedicamento={() => setTelaAdicionarMedicamento(true)}
+            onEditarMedicamento={aoTocarMedicamento}
+            onCriarTratamento={handleCriarTratamento}
+          />
+        </View>
+
+        {telaAdicionarMedicamento && (
+          <AdicionarMedicamentoScreen
+            onVoltar={() => setTelaAdicionarMedicamento(false)}
+            onSelecionarMedicamento={adicionarMedicamentoAoTratamento}
+          />
+        )}
+
+        {telaHorarios && medicamentoEmHorarios && (
+          <ConfigurarHorariosScreen
+            medicamento={medicamentoEmHorarios}
+            onVoltar={fecharHorarios}
+            onSalvar={salvarHorarios}
+          />
+        )}
+      </View>
+    );
+  }
+
+  // Editar tratamento
+  if (telaEditarTratamento && tratamentoEmEdicao) {
+    const escondeForm = telaAdicionarMedicamento || telaHorarios;
+    return (
+      <View style={{ flex: 1 }}>
+        <View style={{ flex: 1, display: escondeForm ? "none" : "flex" }}>
+          <EditarTratamentoScreen
+            tratamento={tratamentoEmEdicao}
+            medicamentos={medicamentosEdicao}
+            onVoltar={fecharEditarTratamento}
+            onAdicionarMedicamento={() => setTelaAdicionarMedicamento(true)}
+            onEditarMedicamento={aoTocarMedicamento}
+            onSalvarEdicao={handleSalvarEdicao}
+            onDeletarTratamento={handleDeletarTratamento}
+          />
+        </View>
+
+        {telaAdicionarMedicamento && (
+          <AdicionarMedicamentoScreen
+            onVoltar={() => setTelaAdicionarMedicamento(false)}
+            onSelecionarMedicamento={adicionarMedicamentoAoTratamento}
+          />
+        )}
+
+        {telaHorarios && medicamentoEmHorarios && (
+          <ConfigurarHorariosScreen
+            medicamento={medicamentoEmHorarios}
+            onVoltar={fecharHorarios}
+            onSalvar={salvarHorarios}
+          />
+        )}
+      </View>
+    );
+  }
   // Bula: deve ficar depois de TODOS os useState
   if (telaBula && medicamentoSelecionado) {
     return (
@@ -526,7 +747,7 @@ export default function App() {
                 }
 
                 if (acao === "bulas") {
-                  setAbaAtual("medicamentos");
+                  setTelaAdicionarMedicamento(true);
                 }
 
                 if (acao === "historico") {
@@ -550,10 +771,12 @@ export default function App() {
           )}
 
           {abaAtual === "medicamentos" && (
-            <MedicamentosScreen
-              onAddMedicamento={() =>
-                setTelaAdicionarMedicamento(true)
-              }
+            <TratamentosScreen
+              tratamentos={tratamentos}
+              carregando={carregandoTratamentos}
+              onAtualizar={carregarTratamentos}
+              onNovoTratamento={abrirCriarTratamento}
+              onAbrirTratamento={abrirEditarTratamento}
             />
           )}
 
@@ -577,6 +800,7 @@ export default function App() {
                 setTelaSobreApp(true);
               }}
               onSair={() => {
+                setTratamentos([]);
                 setAbaAtual("inicio");
                 setTelaLogin(true);
                 setOnboardingFinalizado(false);

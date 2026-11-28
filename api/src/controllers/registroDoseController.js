@@ -1,171 +1,137 @@
 import db from '../config/database.js';
-import { v4 as uuidv4 } from 'uuid';
+import { agoraLocal, extenderDosesAtivas } from './tratamentoController.js';
 
-// POST /tratamentos/:id/dose
-export const confirmarDose = async (req, res) => {
-    const id_user = req.user.id;
-    const { id } = req.params;
-    const { data, horario } = req.body;
+const STATUS_DOSE = ['pendente', 'tomada', 'pulada'];
+const REGEX_DATA = /^\d{4}-\d{2}-\d{2}$/;
 
-    if (!data || !horario) {
-        return res.status(400).json({ message: 'Informe data e horario da dose confirmada.' });
+// PATCH /tratamentos/doses/:idDose   { status: 'tomada' | 'pulada' | 'pendente' }
+export const atualizarStatusDose = async (req, res) => {
+  const id_user = req.user.id;
+  const { idDose } = req.params;
+  const { status } = req.body;
+
+  if (!STATUS_DOSE.includes(status)) {
+    return res.status(400).json({ message: "status deve ser 'pendente', 'tomada' ou 'pulada'." });
+  }
+
+  try {
+    const [dono] = await db.query(
+      `SELECT d.id_dose
+         FROM dose d
+         JOIN tratamento_remedio tr ON tr.id_tratamento_remedio = d.fk_tratamento_remedio
+         JOIN tratamento t ON t.id_tratamento = tr.fk_tratamento_id
+        WHERE d.id_dose = ? AND t.fk_usuario_id_user = ?`,
+      [idDose, id_user]
+    );
+    if (dono.length === 0) {
+      return res.status(404).json({ message: 'Dose não encontrada.' });
     }
 
-    try {
-        const [tratamentos] = await db.query(
-            'SELECT id_tratamento FROM tratamento WHERE id_tratamento = ? AND fk_usuario_id_user = ?',
-            [id, id_user]
-        );
-        if (tratamentos.length === 0) {
-            return res.status(404).json({ message: 'Tratamento não encontrado.' });
-        }
+    const { hoje, hhmm } = agoraLocal();
+    await db.query(`UPDATE dose SET status = ?, tomada_em = ? WHERE id_dose = ?`, [
+      status,
+      status === 'tomada' ? `${hoje} ${hhmm}:00` : null,
+      idDose,
+    ]);
 
-        const id_registro = uuidv4();
-        await db.query(
-            `INSERT INTO registro_dose (id_registro, fk_id_tratamento, data, horario, confirmado_em)
-             VALUES (?, ?, ?, ?, NOW())
-             ON DUPLICATE KEY UPDATE confirmado_em = NOW()`,
-            [id_registro, id, data, horario]
-        );
-
-        res.status(201).json({ message: 'Dose confirmada com sucesso.' });
-    } catch (err) {
-        console.error("ERRO AO CONFIRMAR DOSE:", err);
-        res.status(500).json({ message: 'Erro interno ao confirmar dose.' });
-    }
+    res.json({ message: 'Dose atualizada com sucesso.', status });
+  } catch (err) {
+    console.error('ERRO AO ATUALIZAR DOSE:', err);
+    res.status(500).json({ message: 'Erro interno ao atualizar dose.' });
+  }
 };
 
 // GET /tratamentos/agenda?data=YYYY-MM-DD
 export const buscarAgendaDoDia = async (req, res) => {
-    const id_user = req.user.id;
-    const { data } = req.query;
+  const id_user = req.user.id;
+  const { data } = req.query;
 
-    if (!data) {
-        return res.status(400).json({ message: 'Informe a data (YYYY-MM-DD) na query string.' });
-    }
+  if (!data || !REGEX_DATA.test(data)) {
+    return res.status(400).json({ message: 'Informe a data (YYYY-MM-DD) na query string.' });
+  }
 
-    try {
-        const [linhas] = await db.query(
-            `SELECT
-                t.id_tratamento,
-                r.nome AS nome_remedio,
-                tr.dose,
-                ht.horario,
-                rd.id_registro IS NOT NULL AS confirmado
-             FROM tratamento t
-             JOIN tratamento_remedio tr ON tr.fk_tratamento_id = t.id_tratamento
-             JOIN remedio r ON r.cd_remedio = tr.fk_remedio_cd_remedio
-             JOIN horario_tratamento ht ON ht.fk_id_tratamento = t.id_tratamento
-             LEFT JOIN registro_dose rd
-               ON rd.fk_id_tratamento = t.id_tratamento
-              AND rd.data = ?
-              AND rd.horario = ht.horario
-             WHERE t.fk_usuario_id_user = ?
-               AND t.status_ativo = TRUE
-               AND t.data_inicio <= ?
-               AND (t.data_fim IS NULL OR t.data_fim >= ?)`,
-            [data, id_user, data, data]
-        );
+  try {
+    await extenderDosesAtivas(id_user);
 
-        const agora = new Date();
-        const hojeStr = agora.toISOString().slice(0, 10);
+    const [linhas] = await db.query(
+      `SELECT d.id_dose, t.id_tratamento, t.nome_tratamento,
+              COALESCE(r.nome, tr.nome_personalizado) AS nome_remedio,
+              tr.dosagem, tr.quantidade, tr.notificar,
+              TIME_FORMAT(d.horario_previsto, '%H:%i') AS horario,
+              d.status
+         FROM dose d
+         JOIN tratamento_remedio tr ON tr.id_tratamento_remedio = d.fk_tratamento_remedio
+         JOIN tratamento t ON t.id_tratamento = tr.fk_tratamento_id
+         LEFT JOIN remedio r ON r.cd_remedio = tr.fk_remedio_cd_remedio
+        WHERE t.fk_usuario_id_user = ? AND t.status = 'ativo' AND d.data_prevista = ?
+        ORDER BY d.horario_previsto`,
+      [id_user, data]
+    );
 
-        const itens = linhas.map((linha) => {
-            let status = 'pendente';
+    const { hoje, hhmm } = agoraLocal();
 
-            if (linha.confirmado) {
-                status = 'tomado';
-            } else if (data < hojeStr) {
-                status = 'atrasado';
-            } else if (data === hojeStr) {
-                const [h, m] = linha.horario.split(':').map(Number);
-                const horarioDose = new Date(agora);
-                horarioDose.setHours(h, m, 0, 0);
-                if (agora > horarioDose) status = 'atrasado';
-            }
+    const itens = linhas.map((l) => {
+      let status;
+      if (l.status === 'tomada') status = 'tomado';
+      else if (l.status === 'pulada') status = 'pulado';
+      else if (data < hoje || (data === hoje && l.horario < hhmm)) status = 'atrasado';
+      else status = 'pendente';
 
-            return {
-                id_tratamento: linha.id_tratamento,
-                nome_remedio: linha.nome_remedio,
-                dose: linha.dose,
-                horario: linha.horario,
-                status,
-            };
-        });
+      return {
+        id_dose: l.id_dose,
+        id_tratamento: l.id_tratamento,
+        nome_tratamento: l.nome_tratamento,
+        nome_remedio: l.nome_remedio,
+        dose: l.dosagem,
+        quantidade: Number(l.quantidade),
+        notificar: !!l.notificar,
+        horario: l.horario,
+        status,
+      };
+    });
 
-        res.json(itens);
-    } catch (err) {
-        console.error("ERRO AO BUSCAR AGENDA DO DIA:", err);
-        res.status(500).json({ message: 'Erro interno ao buscar agenda do dia.' });
-    }
+    res.json(itens);
+  } catch (err) {
+    console.error('ERRO AO BUSCAR AGENDA DO DIA:', err);
+    res.status(500).json({ message: 'Erro interno ao buscar agenda do dia.' });
+  }
 };
 
 // GET /tratamentos/calendario?inicio=YYYY-MM-DD&fim=YYYY-MM-DD
 export const buscarResumoCalendario = async (req, res) => {
-    const id_user = req.user.id;
-    const { inicio, fim } = req.query;
+  const id_user = req.user.id;
+  const { inicio, fim } = req.query;
 
-    if (!inicio || !fim) {
-        return res.status(400).json({ message: 'Informe inicio e fim (YYYY-MM-DD) na query string.' });
+  if (!REGEX_DATA.test(inicio || '') || !REGEX_DATA.test(fim || '')) {
+    return res.status(400).json({ message: 'Informe inicio e fim (YYYY-MM-DD) na query string.' });
+  }
+
+  try {
+    await extenderDosesAtivas(id_user);
+
+    const { hoje, hhmm } = agoraLocal();
+
+    const [linhas] = await db.query(
+      `SELECT DATE_FORMAT(d.data_prevista, '%Y-%m-%d') AS dia,
+              SUM(d.status = 'pendente'
+                  AND (d.data_prevista < ? OR (d.data_prevista = ? AND d.horario_previsto < ?))) AS atrasadas
+         FROM dose d
+         JOIN tratamento_remedio tr ON tr.id_tratamento_remedio = d.fk_tratamento_remedio
+         JOIN tratamento t ON t.id_tratamento = tr.fk_tratamento_id
+        WHERE t.fk_usuario_id_user = ? AND t.status = 'ativo'
+          AND d.data_prevista BETWEEN ? AND ?
+        GROUP BY d.data_prevista`,
+      [hoje, hoje, hhmm, id_user, inicio, fim]
+    );
+
+    const resumo = {};
+    for (const l of linhas) {
+      resumo[l.dia] = { com_medicamento: true, atrasado: Number(l.atrasadas) > 0 };
     }
 
-    try {
-        const [tratamentos] = await db.query(
-            `SELECT id_tratamento, data_inicio, data_fim
-             FROM tratamento
-             WHERE fk_usuario_id_user = ? AND status_ativo = TRUE
-               AND data_inicio <= ? AND (data_fim IS NULL OR data_fim >= ?)`,
-            [id_user, fim, inicio]
-        );
-
-        if (tratamentos.length === 0) {
-            return res.json({});
-        }
-
-        const ids = tratamentos.map((t) => t.id_tratamento);
-
-        const [horarios] = await db.query(
-            `SELECT fk_id_tratamento, horario FROM horario_tratamento WHERE fk_id_tratamento IN (?)`,
-            [ids]
-        );
-
-        const [confirmados] = await db.query(
-            `SELECT fk_id_tratamento, data, horario FROM registro_dose
-             WHERE fk_id_tratamento IN (?) AND data BETWEEN ? AND ?`,
-            [ids, inicio, fim]
-        );
-
-        const confirmadosSet = new Set(
-            confirmados.map((c) => `${c.fk_id_tratamento}|${c.data.toISOString().slice(0, 10)}|${c.horario}`)
-        );
-
-        const hoje = new Date().toISOString().slice(0, 10);
-        const resumo = {};
-
-        for (const t of tratamentos) {
-            const horariosDoTratamento = horarios.filter((h) => h.fk_id_tratamento === t.id_tratamento);
-
-            const inicioLoop = new Date(Math.max(new Date(inicio), new Date(t.data_inicio)));
-            const fimLoop = new Date(Math.min(new Date(fim), t.data_fim ? new Date(t.data_fim) : new Date(fim)));
-
-            for (let cursor = inicioLoop; cursor <= fimLoop; cursor.setDate(cursor.getDate() + 1)) {
-                const diaStr = cursor.toISOString().slice(0, 10);
-
-                if (!resumo[diaStr]) resumo[diaStr] = { com_medicamento: false, atrasado: false };
-                resumo[diaStr].com_medicamento = true;
-
-                if (diaStr < hoje) {
-                    const faltouAlguma = horariosDoTratamento.some(
-                        (h) => !confirmadosSet.has(`${t.id_tratamento}|${diaStr}|${h.horario}`)
-                    );
-                    if (faltouAlguma) resumo[diaStr].atrasado = true;
-                }
-            }
-        }
-
-        res.json(resumo);
-    } catch (err) {
-        console.error("ERRO AO BUSCAR RESUMO DO CALENDÁRIO:", err);
-        res.status(500).json({ message: 'Erro interno ao buscar resumo do calendário.' });
-    }
+    res.json(resumo);
+  } catch (err) {
+    console.error('ERRO AO BUSCAR RESUMO DO CALENDÁRIO:', err);
+    res.status(500).json({ message: 'Erro interno ao buscar resumo do calendário.' });
+  }
 };

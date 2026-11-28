@@ -501,15 +501,11 @@ export default function EditarTratamentoScreen({
 
                     </Text>
 
-                    <Text style={styles.detalhesMedicamento}>
-
-                      {horarios.join(' - ')}
-
-                      {horarios.length > 0 ? ' - ' : ''}
-
-                      {formatarDias(item.diasSemana || item.dias_semana)}
-
-                    </Text>
+                  <Text style={styles.detalhesMedicamento}>
+                    {item.horarios.length > 0
+                      ? `${item.horarios.join(' - ')} - ${formatarDias(item.diasSemana)}`
+                      : 'Toque para definir horários'}
+                  </Text>
 
                   </View>
 
