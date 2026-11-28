@@ -48,6 +48,7 @@ import {
   StyleSheet,
   Dimensions,
   Alert,
+  AppState,
 } from "react-native";
 
 import colors from "./theme/colors";
@@ -60,6 +61,7 @@ import {
   atualizarTratamento,
   deletarTratamento,
 } from "./services/tratamentoService";
+import { sincronizarNotificacoesTratamentos } from "./services/notificationService";
 
 const TODOS_OS_DIAS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"];
 
@@ -125,7 +127,7 @@ export default function App() {
   const [telaHistorico, setTelaHistorico] = useState(false);
   const [telaCalendario, setTelaCalendario] = useState(false);
 
-    // ----- Tratamentos -----
+  
   const [tratamentos, setTratamentos] = useState([]);
   const [carregandoTratamentos, setCarregandoTratamentos] = useState(false);
   const [telaCriarTratamento, setTelaCriarTratamento] = useState(false);
@@ -144,14 +146,33 @@ export default function App() {
 
   async function carregarTratamentos() {
     setCarregandoTratamentos(true);
+
     try {
-      setTratamentos(await listarTratamentos());
+      const lista = await listarTratamentos();
+
+      setTratamentos(lista);
+
+      await sincronizarNotificacoesTratamentos(lista);
     } catch (e) {
-      console.log("Erro ao carregar tratamentos:", e?.response?.data || e.message);
+      console.log(
+        "Erro ao carregar tratamentos:",
+        e?.response?.data || e.message
+      );
     } finally {
       setCarregandoTratamentos(false);
     }
   }
+
+  // Atualiza os próximos avisos quando o usuário retorna ao ALERTAMED.
+  useEffect(() => {
+    const assinatura = AppState.addEventListener("change", (estado) => {
+      if (estado === "active") {
+        carregarTratamentos();
+      }
+    });
+
+    return () => assinatura.remove();
+  }, []);
 
   // Criar
   function abrirCriarTratamento() {
@@ -165,6 +186,7 @@ export default function App() {
     setTelaAdicionarMedicamento(false);
     setMedicamentosRascunho([]);
   }
+
 
   async function handleCriarTratamento(dados) {
     await criarTratamento(dados); // se falhar, a tela mostra o alerta de erro
