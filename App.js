@@ -3,6 +3,8 @@ import React, { useState, useEffect } from "react";
 
 import Splash from "./screens/Splash/Splash";
 
+import api from "./services/api";
+
 import LoginScreen from "./screens/Auth/LoginScreen";
 import CadastroScreen from "./screens/Auth/CadastroScreen";
 import RecSenhaScreen from "./screens/Auth/RecSenhaScreen";
@@ -135,8 +137,9 @@ export default function App() {
   }, [abaAtual, onboardingFinalizado, telaLogin]);
 
   async function carregarTratamentos() {
-    setCarregandoTratamentos(true);
+    if (!api.defaults.headers.common["Authorization"]) return;
 
+    setCarregandoTratamentos(true);
     try {
       const lista = await listarTratamentos();
 
@@ -624,6 +627,7 @@ export default function App() {
     );
   }
 
+
   // Detalhes do medicamento
   if (telaDetalhesMedicamento && medicamentoSelecionado) {
     return (
@@ -634,9 +638,27 @@ export default function App() {
           setMedicamentoSelecionado(medicamento);
           setTelaBula(true);
         }}
+        onAdicionarATratamento={(m) => {
+          const item = {
+            id: `novo-${Date.now()}`,
+            cd_remedio: m.cd_remedio,
+            nome: m.nome,
+            dosagem: m.concentracao || "",
+            quantidade: 1,
+            horarios: [],
+            diasSemana: TODOS_OS_DIAS,
+            notificar: true,
+          };
+          setTelaDetalhesMedicamento(false);
+          setMedicamentosRascunho([item]);
+          setMedicamentoEmHorarios(item);
+          setTelaHorarios(true);
+          setTelaCriarTratamento(true);
+        }}
       />
     );
   }
+  
 
   // Pesquisa e seleção de medicamento
   if (telaAdicionarMedicamento) {
@@ -660,9 +682,7 @@ export default function App() {
           {abaAtual === "inicio" && (
             <HomeScreen
               onAddAlarme={abrirCriarTratamento}
-              onVerAgenda={() =>
-                setAbaAtual("agenda")
-              }
+              onVerAgenda={() => setAbaAtual("agenda")}
               onPressBell={() => {
                 setOrigemNotificacoes("home");
                 setTelaNotificacoes(true);
@@ -671,21 +691,10 @@ export default function App() {
                 setTelaConfiguracoes(true);
               }}
               onPressQuickAction={(acao) => {
-                if (acao === "add") {
-                  setTelaAdicionarMedicamento(true);
-                }
-
-                if (acao === "bulas") {
-                  setTelaAdicionarMedicamento(true);
-                }
-
-                if (acao === "historico") {
-                  setTelaHistorico(true);
-                }
-
-                if (acao === "alertas") {
-                  setAbaAtual("medicamentos");
-                }
+                if (acao === "add") abrirCriarTratamento();
+                if (acao === "bulas") setTelaAdicionarMedicamento(true);
+                if (acao === "historico") setTelaHistorico(true);
+                if (acao === "alertas") setAbaAtual("medicamentos");
               }}
             />
           )}
@@ -724,6 +733,7 @@ export default function App() {
                 setTelaSobreApp(true);
               }}
               onSair={() => {
+                delete api.defaults.headers.common["Authorization"];
                 setTratamentos([]);
                 setAbaAtual("inicio");
                 setTelaLogin(true);

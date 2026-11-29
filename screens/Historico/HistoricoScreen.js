@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 import {
   View,
@@ -6,11 +6,14 @@ import {
   StyleSheet,
   TouchableOpacity,
   ScrollView,
+  ActivityIndicator,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
 
 import { SafeAreaProvider } from "react-native-safe-area-context";
+
+import { listarTratamentos } from "../../services/tratamentoService";
 
 import colors from "../../theme/colors";
 import radius from "../../theme/radius";
@@ -23,21 +26,68 @@ const TABS = [
   "Todos",
 ];
 
-const HISTORICO = [];
+const ROTULO_STATUS = {
+  ativo: "Em andamento",
+  concluido: "Concluído",
+  cancelado: "Cancelado",
+};
+
+const MENSAGEM_VAZIA = {
+  "Em andamento": "Nenhum tratamento em andamento",
+  Finalizados: "Nenhum tratamento finalizado",
+  Todos: "Nenhum tratamento no histórico",
+};
+
+function formatarData(iso) {
+  if (!iso) return "";
+  const [ano, mes, dia] = iso.split("-");
+  return `${dia}/${mes}/${ano}`;
+}
+
+function periodo(tratamento) {
+  if (!tratamento.data_fim) {
+    return `Desde ${formatarData(tratamento.data_inicio)} · uso contínuo`;
+  }
+  return `${formatarData(tratamento.data_inicio)} até ${formatarData(tratamento.data_fim)}`;
+}
 
 export default function HistoricoScreen({ onVoltar }) {
   const [tab, setTab] = useState("Em andamento");
+  const [historico, setHistorico] = useState([]);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState("");
 
-  const visible = HISTORICO.filter((item) => {
+  const carregar = useCallback(async () => {
+    setCarregando(true);
+    setErro("");
+
+    try {
+      const dados = await listarTratamentos();
+      setHistorico(Array.isArray(dados) ? dados : []);
+    } catch (error) {
+      setErro(
+        error?.response?.data?.message ||
+          "Não foi possível carregar o histórico."
+      );
+    } finally {
+      setCarregando(false);
+    }
+  }, []);
+
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
+
+  const visible = historico.filter((item) => {
     if (tab === "Todos") {
       return true;
     }
 
     if (tab === "Finalizados") {
-      return item.status === "Concluído";
+      return item.status !== "ativo";
     }
 
-    return item.status !== "Concluído";
+    return item.status === "ativo";
   });
 
   return (
@@ -100,9 +150,32 @@ export default function HistoricoScreen({ onVoltar }) {
           contentContainerStyle={styles.scrollContent}
           showsVerticalScrollIndicator={false}
         >
-          {visible.length === 0 ? (
+          {carregando ? (
+            <ActivityIndicator
+              style={styles.loading}
+              size="large"
+              color={colors.primary}
+            />
+          ) : erro ? (
             <View style={styles.empty}>
+              <Text style={styles.emptyTitle}>
+                Não foi possível carregar
+              </Text>
 
+              <Text style={styles.emptyText}>{erro}</Text>
+
+              <TouchableOpacity
+                style={styles.retryButton}
+                onPress={carregar}
+                activeOpacity={0.8}
+              >
+                <Text style={styles.retryText}>
+                  Tentar novamente
+                </Text>
+              </TouchableOpacity>
+            </View>
+          ) : visible.length === 0 ? (
+            <View style={styles.empty}>
               <View style={styles.emptyIconCircle}>
                 <Ionicons
                   name="file-tray-outline"
@@ -112,47 +185,78 @@ export default function HistoricoScreen({ onVoltar }) {
               </View>
 
               <Text style={styles.emptyTitle}>
-                Nenhum tratamento no histórico
+                {MENSAGEM_VAZIA[tab]}
               </Text>
 
               <Text style={styles.emptyText}>
-                Quando você concluir ou tiver tratamentos
-                em andamento, eles aparecerão aqui.
+                Os tratamentos que você criar aparecerão aqui.
               </Text>
-
             </View>
           ) : (
-            visible.map((item) => (
-              <View
-                key={item.id}
-                style={styles.historyCard}
-              >
-                <View style={styles.pillCircle}>
-                  <Ionicons
-                    name="medkit-outline"
-                    size={20}
-                    color={colors.primary}
-                  />
-                </View>
+            visible.map((item) => {
+              const resumo = item.resumo_doses;
+              const nomes = (item.medicamentos || [])
+                .map((m) => m.nome)
+                .join(", ");
+              const inativo = item.status !== "ativo";
 
-                <View style={styles.historyInfo}>
-                  <Text style={styles.historyName}>
-                    {item.nome}
-                  </Text>
+              return (
+                <View
+                  key={item.id_tratamento}
+                  style={styles.historyCard}
+                >
+                  <View style={styles.pillCircle}>
+                    <Ionicons
+                      name="medkit-outline"
+                      size={20}
+                      color={colors.primary}
+                    />
+                  </View>
 
-                  <Text style={styles.historyDose}>
-                    {item.dose}
-                  </Text>
-                </View>
+                  <View style={styles.historyInfo}>
+                    <Text style={styles.historyName}>
+                      {item.nome_tratamento}
+                    </Text>
 
-                <View style={styles.status}>
-                  <Text style={styles.statusText}>
-                    {item.status}
-                  </Text>
+                    <Text style={styles.historyDose}>
+                      {periodo(item)}
+                    </Text>
+
+                    {nomes ? (
+                      <Text
+                        style={styles.historyMeta}
+                        numberOfLines={2}
+                      >
+                        {nomes}
+                      </Text>
+                    ) : null}
+
+                    {resumo && resumo.total > 0 ? (
+                      <Text style={styles.historyMeta}>
+                        {resumo.tomadas} tomadas · {resumo.puladas} puladas · {resumo.atrasadas} atrasadas
+                      </Text>
+                    ) : null}
+                  </View>
+
+                  <View
+                    style={[
+                      styles.status,
+                      inativo && styles.statusInativo,
+                    ]}
+                  >
+                    <Text
+                      style={[
+                        styles.statusText,
+                        inativo && styles.statusTextInativo,
+                      ]}
+                    >
+                      {ROTULO_STATUS[item.status] || item.status}
+                    </Text>
+                  </View>
                 </View>
-              </View>
-            ))
-          )}
+              );
+            })
+          )}        
         </ScrollView>
 
       </View>
@@ -339,7 +443,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
 
     flexDirection: "row",
+
     alignItems: "center",
+
+    paddingVertical : spacing.md,
   },
 
   pillCircle: {
@@ -396,5 +503,39 @@ const styles = StyleSheet.create({
     fontWeight: "700",
 
     color: colors.primary,
+  },
+
+    loading: {
+    marginTop: spacing["3xl"],
+  },
+
+  retryButton: {
+    marginTop: spacing.lg,
+    minHeight: 46,
+    paddingHorizontal: spacing.xl,
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+
+  retryText: {
+    color: colors.card,
+    fontWeight: "700",
+    fontSize: typography.size.sm,
+  },
+
+  historyMeta: {
+    marginTop: 2,
+    fontSize: typography.size.xs,
+    color: colors.textSecondary,
+  },
+
+  statusInativo: {
+    backgroundColor: colors.background,
+  },
+
+  statusTextInativo: {
+    color: colors.textSecondary,
   },
 });

@@ -63,7 +63,7 @@ export const buscarAgendaDoDia = async (req, res) => {
          JOIN tratamento_remedio tr ON tr.id_tratamento_remedio = d.fk_tratamento_remedio
          JOIN tratamento t ON t.id_tratamento = tr.fk_tratamento_id
          LEFT JOIN remedio r ON r.cd_remedio = tr.fk_remedio_cd_remedio
-        WHERE t.fk_usuario_id_user = ? AND t.status = 'ativo' AND d.data_prevista = ?
+        WHERE t.fk_usuario_id_user = ? AND t.status <> 'cancelado' AND d.data_prevista = ?
         ORDER BY d.horario_previsto`,
       [id_user, data]
     );
@@ -118,7 +118,7 @@ export const buscarResumoCalendario = async (req, res) => {
          FROM dose d
          JOIN tratamento_remedio tr ON tr.id_tratamento_remedio = d.fk_tratamento_remedio
          JOIN tratamento t ON t.id_tratamento = tr.fk_tratamento_id
-        WHERE t.fk_usuario_id_user = ? AND t.status = 'ativo'
+        WHERE t.fk_usuario_id_user = ? AND t.status <> 'cancelado'
           AND d.data_prevista BETWEEN ? AND ?
         GROUP BY d.data_prevista`,
       [hoje, hoje, hhmm, id_user, inicio, fim]

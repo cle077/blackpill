@@ -255,6 +255,16 @@ export const listarTratamentos = async (req, res) => {
   const id_user = req.user.id;
 
   try {
+    const { hoje, hhmm } = agoraLocal();
+
+    // Tratamentos com data final já passada viram "concluído"
+    await db.query(
+      `UPDATE tratamento SET status = 'concluido'
+        WHERE fk_usuario_id_user = ? AND status = 'ativo'
+          AND data_fim IS NOT NULL AND data_fim < ?`,
+      [id_user, hoje]
+    );
+
     const [tratamentos] = await db.query(
       `SELECT id_tratamento, nome_tratamento,
               DATE_FORMAT(data_inicio, '%Y-%m-%d') AS data_inicio,
@@ -292,26 +302,50 @@ export const listarTratamentos = async (req, res) => {
       );
     }
 
-    const resultado = tratamentos.map((t) => ({
-      ...t,
-      uso_continuo: !!t.uso_continuo,
-      medicamentos: itens
-        .filter((i) => i.fk_tratamento_id === t.id_tratamento)
-        .map((i) => ({
-          id: i.id_tratamento_remedio,
-          id_tratamento_remedio: i.id_tratamento_remedio,
-          cd_remedio: i.cd_remedio,
-          nome: i.nome,
-          dosagem: i.dosagem,
-          quantidade: Number(i.quantidade),
-          instrucoes: i.instrucoes,
-          notificar: !!i.notificar,
-          diasSemana: i.dias_semana ? i.dias_semana.split(',') : [],
-          horarios: horarios
-            .filter((h) => h.fk_tratamento_remedio === i.id_tratamento_remedio)
-            .map((h) => h.horario),
-        })),
-    }));
+    const [resumos] = await db.query(
+      `SELECT tr.fk_tratamento_id AS id_tratamento,
+              COUNT(*) AS total,
+              SUM(d.status = 'tomada') AS tomadas,
+              SUM(d.status = 'pulada') AS puladas,
+              SUM(d.status = 'pendente'
+                  AND (d.data_prevista < ? OR (d.data_prevista = ? AND d.horario_previsto < ?))) AS atrasadas
+         FROM dose d
+         JOIN tratamento_remedio tr ON tr.id_tratamento_remedio = d.fk_tratamento_remedio
+        WHERE tr.fk_tratamento_id IN (?)
+        GROUP BY tr.fk_tratamento_id`,
+      [hoje, hoje, hhmm, ids]
+    );
+
+    const resultado = tratamentos.map((t) => {
+      const r = resumos.find((x) => x.id_tratamento === t.id_tratamento);
+
+      return {
+        ...t,
+        uso_continuo: !!t.uso_continuo,
+        resumo_doses: {
+          total: r ? Number(r.total) : 0,
+          tomadas: r ? Number(r.tomadas) : 0,
+          puladas: r ? Number(r.puladas) : 0,
+          atrasadas: r ? Number(r.atrasadas) : 0,
+        },
+        medicamentos: itens
+          .filter((i) => i.fk_tratamento_id === t.id_tratamento)
+          .map((i) => ({
+            id: i.id_tratamento_remedio,
+            id_tratamento_remedio: i.id_tratamento_remedio,
+            cd_remedio: i.cd_remedio,
+            nome: i.nome,
+            dosagem: i.dosagem,
+            quantidade: Number(i.quantidade),
+            instrucoes: i.instrucoes,
+            notificar: !!i.notificar,
+            diasSemana: i.dias_semana ? i.dias_semana.split(',') : [],
+            horarios: horarios
+              .filter((h) => h.fk_tratamento_remedio === i.id_tratamento_remedio)
+              .map((h) => h.horario),
+          })),
+      };
+    });
 
     res.json(resultado);
   } catch (err) {
@@ -319,7 +353,6 @@ export const listarTratamentos = async (req, res) => {
     res.status(500).json({ message: 'Erro interno ao buscar tratamentos.' });
   }
 };
-
 // ---------- PUT /tratamentos/:id ----------
 
 export const atualizarTratamento = async (req, res) => {

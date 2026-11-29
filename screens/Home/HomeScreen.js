@@ -35,7 +35,7 @@ import QuickActionsGrid from '../../components/QuickActionsGrid';
 const ACOES_RAPIDAS = [
   {
     key: 'add',
-    label: 'Adicionar remédio',
+    label: 'Novo Tratamento',
     variant: 'add',
     icon: (
       <Feather
@@ -75,7 +75,7 @@ const ACOES_RAPIDAS = [
     variant: 'light',
     icon: (
       <Feather
-        name="bell"
+        name="clipboard"
         size={20}
         color={colors.primary}
       />

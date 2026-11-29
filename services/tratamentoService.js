@@ -3,6 +3,7 @@ import api from './api';
 const BASE = '/api/tratamentos';
 
 export async function listarTratamentos() {
+  console.log('[DEBUG] listarTratamentos chamado de:', new Error().stack);
   const { data } = await api.get(BASE);
   return data;
 }
@@ -41,6 +42,7 @@ export async function atualizarStatusDose(idDose, status) {
 // Monta as doses previstas de um dia a partir dos tratamentos cadastrados.
 // Serve de reforço para a agenda do backend: nada programado deixa de aparecer.
 export function dosesPrevistasDoDia(tratamentos, dataISO) {
+  console.log('[DEBUG] listarTratamentos chamado de:', new Error().stack);
   const indice = ['dom', 'seg', 'ter', 'qua', 'qui', 'sex', 'sab'];
   const [ano, mes, dia] = dataISO.split('-').map(Number);
   const diaSemana = indice[new Date(ano, mes - 1, dia).getDay()];

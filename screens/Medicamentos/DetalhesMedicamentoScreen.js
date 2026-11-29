@@ -27,6 +27,7 @@ export default function DetalhesMedicamentoScreen({
   medicamento,
   onVoltar,
   onVerBula,
+  onAdicionarATratamento,
 }) {
   const [detalhes, setDetalhes] = useState(medicamento || null);
   const [carregando, setCarregando] = useState(true);
@@ -192,15 +193,12 @@ export default function DetalhesMedicamentoScreen({
           onPress={() => onVerBula?.(detalhes)}
         />
 
-        <PrimaryButton
-          label="Adicionar a um tratamento"
-          onPress={() => {}}
-        />
-
-        <PrimaryButton
-          label="Ver agenda deste medicamento"
-          onPress={() => {}}
-        />
+        {onAdicionarATratamento && (
+          <PrimaryButton
+            label="Adicionar a um tratamento"
+            onPress={() => onAdicionarATratamento(detalhes)}
+          />
+        )}
       </View>
     </ScrollView>
   );
