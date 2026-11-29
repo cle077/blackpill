@@ -1,62 +1,133 @@
-// screens/MedicamentosScreen.js
-// Tela "Medicamentos": busca + filtro no topo e, quando não há nenhum
-// medicamento cadastrado, o estado vazio com ilustração e botão de
-// adicionar. Troque `medicamentos` por dados vindos da API/contexto e
-// renderize uma FlatList no lugar do EmptyState quando a lista não
-// estiver vazia.
+import React from 'react';
 
-import React, { useState } from 'react';
-import { View, Text, StyleSheet, ScrollView } from 'react-native';
-import { colors } from '../../theme/colors';
-import SearchBar from '../../components/SearchBar';
-import FilterButton from '../../components/FilterButton';
+import {
+  View,
+  Text,
+  StyleSheet,
+  ScrollView,
+} from 'react-native';
+
+import colors from '../../theme/colors';
+import spacing from '../../theme/spacing';
+import typography from '../../theme/typography';
+
 import EmptyState from '../../components/EmptyState';
 
-export default function MedicamentosScreen({ onAddMedicamento }) {
-  const [search, setSearch] = useState('');
-  const medicamentos = []; // troque por dados reais quando a API estiver pronta
+export default function MedicamentosScreen({
+  onCriarTratamento,
+}) {
+  const tratamentos = [];
 
   return (
-    <ScrollView style={styles.screen} contentContainerStyle={styles.content}>
-      <Text style={styles.pageTitle}>Medicamentos</Text>
+    <View style={styles.screen}>
 
-      <View style={styles.searchRow}>
-        <SearchBar value={search} onChangeText={setSearch} />
-        <FilterButton onPress={() => {}} />
+      {/* CABEÇALHO */}
+
+      <View style={styles.header}>
+        <Text style={styles.headerTitle}>
+          Medicamentos
+        </Text>
       </View>
 
-      {medicamentos.length === 0 && (
-        <EmptyState
-          image={require('../../assets/empty-medications.png')}
-          text="Nenhum medicamento adicionado"
-          buttonLabel="Adicionar medicamento"
-          onPress={onAddMedicamento}
-        />
-      )}
-    </ScrollView>
+      {/* CONTEÚDO */}
+
+      <ScrollView
+        style={styles.scroll}
+        contentContainerStyle={styles.content}
+        showsVerticalScrollIndicator={false}
+      >
+        {tratamentos.length === 0 && (
+          <EmptyState
+            image={require('../../assets/empty-medications.png')}
+            text="Nenhum tratamento adicionado"
+            buttonLabel="Adicionar tratamento"
+            onPress={onCriarTratamento}
+          />
+        )}
+      </ScrollView>
+
+    </View>
   );
 }
 
 const styles = StyleSheet.create({
+
   screen: {
     flex: 1,
-    backgroundColor: colors.bg,
+    backgroundColor: colors.background,
   },
+
+  /* CABEÇALHO PADRONIZADO */
+
+  header: {
+    height: 75,
+
+    backgroundColor:
+      colors.authBackground,
+
+    justifyContent:
+      'center',
+
+    alignItems:
+      'center',
+
+    borderBottomWidth: 1,
+
+    borderBottomColor:
+      colors.border,
+
+    paddingHorizontal:
+      spacing.lg,
+
+    shadowColor:
+      colors.text,
+
+    shadowOpacity:
+      0.08,
+
+    shadowRadius:
+      5,
+
+    shadowOffset: {
+      width: 0,
+      height: 2,
+    },
+
+    elevation: 2,
+  },
+
+  headerTitle: {
+    color:
+      colors.text,
+
+    fontSize:
+      typography.size.xl,
+
+    lineHeight:
+      typography.size.xl + 8,
+
+    fontWeight:
+      '800',
+
+    textAlign:
+      'center',
+  },
+
+  /* CONTEÚDO */
+
+  scroll: {
+    flex: 1,
+  },
+
   content: {
-    paddingHorizontal: 20,
-    paddingTop: 24,
-    paddingBottom: 40,
+    paddingHorizontal:
+      spacing.xl,
+
+    paddingTop:
+      spacing.xl,
+
+    paddingBottom:
+      spacing['4xl'],
   },
-  pageTitle: {
-    textAlign: 'center',
-    fontSize: 19,
-    fontWeight: '700',
-    color: colors.textDark,
-    marginBottom: 24,
-  },
-  searchRow: {
-    flexDirection: 'row',
-    gap: 10,
-    marginBottom: 44,
-  },
+
 });
