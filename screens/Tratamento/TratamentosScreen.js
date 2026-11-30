@@ -17,6 +17,7 @@ import spacing from '../../theme/spacing';
 import typography from '../../theme/typography';
 
 import EmptyState from '../../components/EmptyState';
+import { headerStyles, HEADER_HEIGHT } from '../../theme/header';
 
 // Formata a data para DD/MM/AAAA
 function formatarData(iso) {
@@ -66,7 +67,7 @@ export default function TratamentosScreen({
         >
           <Ionicons
             name="add"
-            size={18}
+            size={22}
             color="#FFFFFF"
           />
 
@@ -96,7 +97,7 @@ export default function TratamentosScreen({
         {carregando && tratamentos.length === 0 && (
           <ActivityIndicator
             style={styles.loading}
-            color="#44985A"
+            color="#6FA47F"
           />
         )}
 
@@ -127,8 +128,8 @@ export default function TratamentosScreen({
             <View style={styles.icone}>
               <MaterialCommunityIcons
                 name="pill"
-                size={26}
-                color="#479C61"
+                size={30}
+                color="#6FA47F"
               />
             </View>
 
@@ -173,8 +174,8 @@ export default function TratamentosScreen({
 
               <Ionicons
                 name="chevron-forward"
-                size={18}
-                color="#999999"
+                size={22}
+                color="#666666"
               />
 
             </View>
@@ -201,93 +202,36 @@ const styles = StyleSheet.create({
   /* CABEÇALHO PADRONIZADO */
 
   header: {
-    height: 75,
-
-    backgroundColor:
-      colors.authBackground,
-
-    justifyContent:
-      'center',
-
-    alignItems:
-      'center',
-
-    borderBottomWidth: 1,
-
-    borderBottomColor:
-      colors.border,
-
-    paddingHorizontal:
-      spacing.lg,
-
-    shadowColor:
-      colors.text,
-
-    shadowOpacity:
-      0.08,
-
-    shadowRadius:
-      5,
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   headerTitle: {
-    color:
-      colors.text,
-
-    fontSize:
-      typography.size.xl,
-
-    lineHeight:
-      typography.size.xl + 8,
-
-    fontWeight:
-      '800',
-
-    textAlign:
-      'center',
+    ...headerStyles.title,
+    // reserva espaço para o botão "Novo" à direita
+    paddingHorizontal: 112,
   },
 
   /* BOTÃO NOVO */
 
   botaoNovo: {
     position: 'absolute',
-
     right: spacing.lg,
-
-    top: 0,
-
-    bottom: 0,
-
+    // centralizado na vertical dentro do cabeçalho (antes ficava colado no topo)
+    top: (HEADER_HEIGHT - 48) / 2,
+    height: 48,
     flexDirection: 'row',
-
     alignItems: 'center',
-
     justifyContent: 'center',
-
-    backgroundColor: '#44985A',
-
-    borderRadius: 18,
-
-    paddingHorizontal: 12,
-
-    height: 30,
-
-    alignSelf: 'center',
-
-    gap: 2,
+    backgroundColor: colors.primary,
+    borderRadius: 24,
+    paddingHorizontal: 16,
+    gap: 4,
   },
 
   textoNovo: {
     color: '#FFFFFF',
 
-    fontSize: 11,
+    fontSize: 16,
 
     fontWeight: '700',
   },
@@ -320,9 +264,9 @@ const styles = StyleSheet.create({
 
     backgroundColor: '#FAFAFA',
 
-    borderWidth: 1,
+    borderWidth: 1.5,
 
-    borderColor: '#D0D0D0',
+    borderColor: '#BDBDBD',
 
     borderRadius: 10,
 
@@ -348,7 +292,7 @@ const styles = StyleSheet.create({
   },
 
   nome: {
-    fontSize: 12,
+    fontSize: 16,
 
     fontWeight: '700',
 
@@ -356,7 +300,7 @@ const styles = StyleSheet.create({
   },
 
   detalhe: {
-    fontSize: 9,
+    fontSize: 14,
 
     color: '#666666',
 
@@ -372,15 +316,15 @@ const styles = StyleSheet.create({
   },
 
   status: {
-    fontSize: 9,
+    fontSize: 14,
 
     fontWeight: '700',
 
-    color: '#438653',
+    color: '#3F6B4F',
   },
 
   statusInativo: {
-    color: '#888888',
+    color: '#666666',
   },
 
 });

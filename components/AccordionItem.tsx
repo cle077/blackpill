@@ -35,7 +35,7 @@ export default function AccordionItem({
           <View style={styles.iconCircle}>
             <Ionicons
               name={icon}
-              size={20}
+              size={26}
               color={colors.primary}
             />
           </View>
@@ -51,7 +51,7 @@ export default function AccordionItem({
 
         <Ionicons
           name={expandido ? 'chevron-up' : 'chevron-down'}
-          size={18}
+          size={22}
           color={colors.textSecondary}
         />
       </TouchableOpacity>
@@ -73,8 +73,8 @@ const styles = StyleSheet.create({
   },
 
   iconCircle: {
-    width: 40,
-    height: 40,
+    width: 48,
+    height: 48,
     borderRadius: radius['2xl'],
     backgroundColor: colors.primaryLight,
     alignItems: 'center',
@@ -87,15 +87,15 @@ const styles = StyleSheet.create({
   },
 
   titulo: {
-    fontSize: 15,
+    fontSize: 18,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 
   texto: {
-    fontSize: 13.5,
+    fontSize: 16,
     color: colors.textSecondary,
     marginTop: 6,
-    lineHeight: 19,
+    lineHeight: 22,
   },
 });

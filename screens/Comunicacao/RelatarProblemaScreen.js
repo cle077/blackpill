@@ -18,6 +18,7 @@ import spacing from "../../theme/spacing";
 import typography from "../../theme/typography";
 
 import radius from "../../theme/radius";
+import { headerStyles } from '../../theme/header';
 
 const TIPOS_PROBLEMA = [
   "Lembretes não estão funcionando",
@@ -63,7 +64,7 @@ export default function RelatarProblemaScreen({
         >
           <Ionicons
             name="chevron-back"
-            size={28}
+            size={30}
             color={colors.text}
           />
         </TouchableOpacity>
@@ -144,7 +145,7 @@ export default function RelatarProblemaScreen({
           >
             <Ionicons
               name="camera-outline"
-              size={22}
+              size={26}
               color={colors.textSecondary}
             />
 
@@ -187,56 +188,15 @@ const styles = StyleSheet.create({
   /* HEADER PADRÃO DO APLICATIVO */
 
   header: {
-    minHeight: 75,
-
-    justifyContent: "center",
-
-    alignItems: "center",
-
-    paddingHorizontal: spacing.lg,
-
-    borderBottomWidth: 1,
-
-    borderBottomColor: colors.border,
-
-    shadowColor: colors.text,
-
-    shadowOpacity: 0.08,
-
-    shadowRadius: 5,
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   botaoVoltar: {
-    position: "absolute",
-
-    left: spacing.lg,
-
-    width: 48,
-
-    height: 48,
-
-    justifyContent: "center",
-
-    alignItems: "center",
-
-    zIndex: 1,
+    ...headerStyles.back,
   },
 
   headerTitle: {
-    fontSize: typography.size.xl,
-
-    lineHeight: typography.size.xl + 8,
-
-    fontWeight: "800",
-
-    color: colors.text,
+    ...headerStyles.title,
   },
 
   content: {
@@ -344,7 +304,7 @@ const styles = StyleSheet.create({
   },
 
   textArea: {
-    borderWidth: 1,
+    borderWidth: 1.5,
 
     borderColor: colors.border,
 
@@ -364,7 +324,7 @@ const styles = StyleSheet.create({
   },
 
   anexoBox: {
-    borderWidth: 1,
+    borderWidth: 1.5,
 
     borderStyle: "dashed",
 

@@ -1,68 +1,38 @@
 import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
-import { Feather } from '@expo/vector-icons';
+import { Ionicons } from '@expo/vector-icons';
 import colors from '../theme/colors';
-import spacing from '../theme/spacing';
-import typography from '../theme/typography';
+import { headerStyles } from '../theme/header';
 
-export default function ScreenHeader({ title, onBack, centered }) {
+// Cabeçalho padrão de seção: seta de voltar à esquerda e título centralizado.
+export default function ScreenHeader({ title, onBack }) {
   return (
     <View style={styles.header}>
       <TouchableOpacity
         style={styles.back}
         onPress={onBack}
         activeOpacity={0.7}
+        accessibilityRole="button"
+        accessibilityLabel="Voltar"
       >
-        <Feather
-          name="arrow-left"
-          size={22}
-          color={colors.text}
-        />
+        <Ionicons name="chevron-back" size={30} color={colors.text} />
       </TouchableOpacity>
 
-      <Text
-        style={[
-          styles.title,
-          centered && styles.centeredTitle,
-        ]}
-      >
-        {title}
-      </Text>
-
-      <View style={styles.rightSpace} />
+      <Text style={styles.title}>{title}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   header: {
-    height: 48,
-    flexDirection: 'row',
-    alignItems: 'center',
-    marginBottom: spacing['2xl'],
+    ...headerStyles.bar,
   },
 
   back: {
-    width: 40,
-    height: 40,
-    alignItems: 'center',
-    justifyContent: 'center',
+    ...headerStyles.back,
   },
 
   title: {
-    flex: 1,
-    fontSize: typography.size.lg,
-    fontWeight: '700',
-    color: colors.text,
-    marginLeft: spacing.sm,
-  },
-
-  centeredTitle: {
-    textAlign: 'center',
-    marginLeft: 0,
-  },
-
-  rightSpace: {
-    width: 40,
+    ...headerStyles.title,
   },
 });

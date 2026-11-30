@@ -19,6 +19,8 @@ import {
 import { Ionicons, MaterialCommunityIcons } from '@expo/vector-icons';
 
 import DateTimePicker from '@react-native-community/datetimepicker';
+import colors from '../../theme/colors';
+import { headerStyles } from '../../theme/header';
 
 // ======================================
 // FUNÇÕES AUXILIARES
@@ -334,8 +336,8 @@ export default function EditarTratamentoScreen({
 
           <Ionicons
             name="chevron-back"
-            size={23}
-            color="#333333"
+            size={30}
+            color={colors.text}
           />
 
         </TouchableOpacity>
@@ -344,7 +346,6 @@ export default function EditarTratamentoScreen({
           Editar tratamento
         </Text>
 
-        <View style={styles.espacoHeader} />
 
       </View>
 
@@ -366,7 +367,7 @@ export default function EditarTratamentoScreen({
           <TextInput
             style={styles.input}
             placeholder="Escolha um nome para o tratamento"
-            placeholderTextColor="#999999"
+            placeholderTextColor="#666666"
             value={nomeTratamento}
             onChangeText={setNomeTratamento}
             maxLength={100}
@@ -425,8 +426,8 @@ export default function EditarTratamentoScreen({
 
             <Ionicons
               name="calendar-outline"
-              size={20}
-              color="#315C3C"
+              size={26}
+              color="#3F6B4F"
             />
 
           </TouchableOpacity>
@@ -481,8 +482,8 @@ export default function EditarTratamentoScreen({
 
                     <MaterialCommunityIcons
                       name="pill"
-                      size={27}
-                      color="#479C61"
+                      size={30}
+                      color="#6FA47F"
                     />
 
                   </View>
@@ -513,8 +514,8 @@ export default function EditarTratamentoScreen({
 
                     <Ionicons
                       name="chevron-forward"
-                      size={18}
-                      color="#999999"
+                      size={22}
+                      color="#666666"
                     />
 
                   )}
@@ -543,8 +544,8 @@ export default function EditarTratamentoScreen({
 
             <Ionicons
               name="add"
-              size={20}
-              color="#315C3C"
+              size={26}
+              color="#3F6B4F"
             />
 
             <Text style={styles.textoAdicionar}>
@@ -574,7 +575,7 @@ export default function EditarTratamentoScreen({
           <TextInput
             style={styles.inputObservacao}
             placeholder="Adicione informações sobre o tratamento..."
-            placeholderTextColor="#999999"
+            placeholderTextColor="#666666"
             multiline
             textAlignVertical="top"
             value={observacao}
@@ -626,7 +627,7 @@ export default function EditarTratamentoScreen({
 
             {deletando ? (
 
-              <ActivityIndicator color="#C0392B" />
+              <ActivityIndicator color="#C62828" />
 
             ) : (
 
@@ -672,143 +673,130 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    height: 50,
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'space-between',
-    paddingHorizontal: 15,
-    borderBottomWidth: 1,
-    borderBottomColor: '#E8E8E8',
+    ...headerStyles.bar,
   },
 
   botaoVoltar: {
-    width: 35,
-    height: 40,
-    justifyContent: 'center',
+    ...headerStyles.back,
   },
 
   tituloHeader: {
-    fontSize: 16,
-    fontWeight: '700',
-    color: '#222222',
+    ...headerStyles.title,
   },
 
-  espacoHeader: {
-    width: 35,
-  },
 
   scroll: {
     flex: 1,
   },
 
   conteudo: {
-    paddingHorizontal: 15,
-    paddingTop: 13,
-    paddingBottom: 25,
+    paddingHorizontal: 22,
+    paddingTop: 20,
+    paddingBottom: 38,
   },
 
   grupo: {
-    marginBottom: 11,
+    marginBottom: 16,
   },
 
   label: {
-    fontSize: 11,
+    fontSize: 16,
     fontWeight: '600',
     color: '#292929',
-    marginBottom: 5,
+    marginBottom: 8,
   },
 
   input: {
-    height: 35,
+    height: 52,
     backgroundColor: '#FAFAFA',
-    borderWidth: 1,
-    borderColor: '#D0D0D0',
+    borderWidth: 1.5,
+    borderColor: '#BDBDBD',
     borderRadius: 12,
-    paddingHorizontal: 10,
-    fontSize: 11,
+    paddingHorizontal: 15,
+    fontSize: 16,
     color: '#333333',
   },
 
   dataInicioContainer: {
-    height: 35,
-    backgroundColor: '#E8F0E9',
+    height: 52,
+    backgroundColor: '#E4EFE8',
     borderRadius: 8,
-    paddingHorizontal: 10,
+    paddingHorizontal: 15,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
 
   dataTexto: {
-    fontSize: 11,
+    fontSize: 16,
     color: '#333333',
   },
 
   dataFixa: {
-    fontSize: 9,
+    fontSize: 14,
     fontWeight: '600',
-    color: '#438653',
+    color: '#3F6B4F',
   },
 
   inputData: {
-    height: 35,
+    height: 52,
     backgroundColor: '#FAFAFA',
-    borderWidth: 1,
-    borderColor: '#D0D0D0',
+    borderWidth: 1.5,
+    borderColor: '#BDBDBD',
     borderRadius: 9,
-    paddingHorizontal: 9,
+    paddingHorizontal: 14,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
   },
 
   dataPlaceholder: {
-    fontSize: 11,
-    color: '#999999',
+    fontSize: 16,
+    color: '#666666',
   },
 
   tituloSecao: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'space-between',
-    marginBottom: 5,
+    marginBottom: 8,
   },
 
   contador: {
-    minWidth: 15,
-    height: 15,
-    paddingHorizontal: 4,
-    backgroundColor: '#E5EEE6',
+    minWidth: 24,
+    height: 24,
+    paddingHorizontal: 6,
+    backgroundColor: '#E4EFE8',
     borderRadius: 4,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   contadorTexto: {
-    fontSize: 9,
-    color: '#438653',
+    fontSize: 14,
+    color: '#3F6B4F',
     fontWeight: '600',
   },
 
   cardMedicamento: {
-    minHeight: 45,
+    minHeight: 52,
     backgroundColor: '#FAFAFA',
-    borderWidth: 1,
-    borderColor: '#AFAFAF',
+    borderWidth: 1.5,
+    borderColor: '#8A8A8A',
     borderRadius: 9,
-    paddingHorizontal: 9,
-    paddingVertical: 5,
+    paddingHorizontal: 14,
+    paddingVertical: 8,
     flexDirection: 'row',
     alignItems: 'center',
-    marginBottom: 8,
+    marginBottom: 12,
   },
 
   iconeMedicamento: {
     width: 30,
-    height: 30,
+    height: 44,
     alignItems: 'center',
     justifyContent: 'center',
-    marginRight: 8,
+    marginRight: 12,
   },
 
   infoMedicamento: {
@@ -816,75 +804,75 @@ const styles = StyleSheet.create({
   },
 
   nomeMedicamento: {
-    fontSize: 10,
+    fontSize: 14,
     fontWeight: '700',
     color: '#292929',
   },
 
   detalhesMedicamento: {
-    fontSize: 9,
+    fontSize: 14,
     color: '#666666',
     marginTop: 2,
   },
 
   listaVazia: {
-    fontSize: 10,
-    color: '#999999',
-    paddingVertical: 12,
+    fontSize: 14,
+    color: '#666666',
+    paddingVertical: 18,
     textAlign: 'center',
   },
 
   botaoAdicionar: {
     height: 34,
-    borderWidth: 1,
-    borderColor: '#479C61',
+    borderWidth: 1.5,
+    borderColor: '#6FA47F',
     borderRadius: 9,
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    gap: 6,
+    gap: 9,
   },
 
   textoAdicionar: {
-    fontSize: 10,
+    fontSize: 14,
     fontWeight: '600',
-    color: '#315C3C',
+    color: '#3F6B4F',
   },
 
   opcional: {
-    fontSize: 9,
-    color: '#888888',
+    fontSize: 14,
+    color: '#666666',
   },
 
   inputObservacao: {
-    height: 75,
+    height: 84,
     backgroundColor: '#FAFAFA',
-    borderWidth: 1,
-    borderColor: '#D0D0D0',
+    borderWidth: 1.5,
+    borderColor: '#BDBDBD',
     borderRadius: 9,
-    paddingHorizontal: 9,
-    paddingTop: 9,
-    fontSize: 10,
+    paddingHorizontal: 14,
+    paddingTop: 14,
+    fontSize: 14,
     color: '#333333',
   },
 
   // BOTÕES
 
   acoes: {
-    marginTop: 8,
-    gap: 8,
+    marginTop: 12,
+    gap: 12,
   },
 
   botaoSalvar: {
-    height: 40,
-    backgroundColor: '#44985A',
-    borderRadius: 22,
+    height: 52,
+    backgroundColor: '#6FA47F',
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   textoSalvar: {
-    fontSize: 11,
+    fontSize: 16,
     fontWeight: '700',
     color: '#FFFFFF',
   },
@@ -892,17 +880,17 @@ const styles = StyleSheet.create({
   botaoDeletar: {
     height: 38,
     backgroundColor: '#FAFAFA',
-    borderWidth: 1,
-    borderColor: '#D9534F',
+    borderWidth: 1.5,
+    borderColor: '#C62828',
     borderRadius: 22,
     alignItems: 'center',
     justifyContent: 'center',
   },
 
   textoDeletar: {
-    fontSize: 11,
+    fontSize: 16,
     fontWeight: '600',
-    color: '#C0392B',
+    color: '#C62828',
   },
 
   botaoDesabilitado: {
@@ -921,24 +909,24 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     borderTopLeftRadius: 18,
     borderTopRightRadius: 18,
-    padding: 15,
-    paddingBottom: 30,
+    padding: 22,
+    paddingBottom: 45,
   },
 
   modalAcoes: {
     flexDirection: 'row',
     justifyContent: 'space-between',
-    marginBottom: 10,
+    marginBottom: 15,
   },
 
   modalCancelar: {
-    color: '#777777',
-    fontSize: 14,
+    color: '#666666',
+    fontSize: 16,
   },
 
   modalConfirmar: {
-    color: '#44985A',
-    fontSize: 14,
+    color: '#3F6B4F',
+    fontSize: 16,
     fontWeight: '700',
   },
 

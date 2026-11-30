@@ -50,7 +50,7 @@ const styles = StyleSheet.create({
 
     backgroundColor: colors.card,
 
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: radius.xl + 2,
 
@@ -60,22 +60,12 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
 
-    gap: spacing.md - 2,
-
-    shadowColor: colors.text,
-    shadowOpacity: 0.05,
-    shadowRadius: 10,
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-
-    elevation: 2,
+    gap: spacing.md - 2,
   },
 
   iconCircle: {
     width: 46,
-    height: 46,
+    height: 56,
     borderRadius: 23,
 
     alignItems: 'center',

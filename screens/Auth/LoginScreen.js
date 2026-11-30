@@ -143,7 +143,7 @@ export default function LoginScreen({
               >
                 <Ionicons
                   name={ocultarSenha ? 'eye-off' : 'eye'}
-                  size={22}
+                  size={26}
                   color={colors.placeholder}
                 />
               </TouchableOpacity>
@@ -234,29 +234,23 @@ const styles = StyleSheet.create({
 
   welcomeText: {
     color: colors.card,
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: 'bold',
     transform: [{ scaleX: 1 / 1.2 }],
   },
 
   cardContainer: {
-    backgroundColor: colors.card,
+    backgroundColor: colors.card,
+    borderWidth: 1.5,
+    borderColor: colors.border,
     borderRadius: 20,
     padding: 25,
     marginHorizontal: 30,
-    marginTop: -80,
-    shadowColor: '#000',
-    shadowOffset: {
-      width: 0,
-      height: 4,
-    },
-    shadowOpacity: 0.1,
-    shadowRadius: 6,
-    elevation: 5,
+    marginTop: -80,
   },
 
   loginTitle: {
-    fontSize: 24,
+    fontSize: 26,
     fontWeight: '500',
     textAlign: 'center',
     color: colors.authText,
@@ -264,12 +258,12 @@ const styles = StyleSheet.create({
   },
 
   input: {
-    height: 50,
+    height: 56,
     borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 25,
+    borderWidth: 1.5,
+    borderRadius: 14,
     paddingHorizontal: 20,
-    fontSize: 16,
+    fontSize: 18,
     color: colors.inputText,
     backgroundColor: colors.inputBackground,
     marginBottom: 15,
@@ -278,10 +272,10 @@ const styles = StyleSheet.create({
   passwordContainer: {
     flexDirection: 'row',
     alignItems: 'center',
-    height: 50,
+    height: 56,
     borderColor: colors.border,
-    borderWidth: 1,
-    borderRadius: 25,
+    borderWidth: 1.5,
+    borderRadius: 14,
     paddingHorizontal: 20,
     backgroundColor: colors.inputBackground,
     marginBottom: 15,
@@ -290,7 +284,7 @@ const styles = StyleSheet.create({
   passwordInput: {
     flex: 1,
     height: '100%',
-    fontSize: 16,
+    fontSize: 18,
     color: colors.inputText,
   },
 
@@ -304,15 +298,15 @@ const styles = StyleSheet.create({
   },
 
   forgotPasswordText: {
-    color: colors.authPrimary,
-    fontSize: 14,
+    color: colors.primaryDark,
+    fontSize: 16,
     fontWeight: '500',
   },
 
   button: {
     backgroundColor: colors.authPrimary,
-    height: 50,
-    borderRadius: 25,
+    height: 56,
+    borderRadius: 14,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -323,7 +317,7 @@ const styles = StyleSheet.create({
 
   buttonText: {
     color: colors.card,
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: 'bold',
   },
 
@@ -336,12 +330,12 @@ const styles = StyleSheet.create({
   },
 
   footerText: {
-    fontSize: 14,
+    fontSize: 16,
     color: colors.authText,
   },
 
   signUpText: {
-    color: colors.authPrimary,
+    color: colors.primaryDark,
     fontWeight: 'bold',
   },
 });
