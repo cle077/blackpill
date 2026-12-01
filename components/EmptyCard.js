@@ -18,24 +18,14 @@ export default function EmptyCard({ message, children }) {
 const styles = StyleSheet.create({
   card: {
     backgroundColor: colors.card,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: radius['2xl'] + 2,
     paddingVertical: spacing['3xl'] - 2,
     paddingHorizontal: spacing.xl + 2,
     alignItems: 'center',
     gap: spacing.lg + 2,
-    marginBottom: spacing.xl + spacing.sm,
-
-    shadowColor: colors.text,
-    shadowOpacity: 0.05,
-    shadowRadius: 16,
-    shadowOffset: {
-      width: 0,
-      height: 6,
-    },
-
-    elevation: 2,
+    marginBottom: spacing.xl + spacing.sm,
   },
 
   message: {

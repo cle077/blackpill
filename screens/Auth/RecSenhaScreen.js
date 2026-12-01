@@ -237,7 +237,7 @@ export default function RecSenhaScreen({ onVoltarLogin }) {
                     >
                       <Ionicons
                         name={ocultarNovaSenha ? 'eye-off' : 'eye'}
-                        size={22}
+                        size={26}
                         color={colors.placeholder}
                       />
                     </TouchableOpacity>
@@ -266,7 +266,7 @@ export default function RecSenhaScreen({ onVoltarLogin }) {
                     >
                       <Ionicons
                         name={ocultarConfirmarSenha ? 'eye-off' : 'eye'}
-                        size={22}
+                        size={26}
                         color={colors.placeholder}
                       />
                     </TouchableOpacity>
@@ -343,7 +343,7 @@ const styles = StyleSheet.create({
     paddingBottom: 30,
   },
   headerBar: {
-    height: 50,
+    height: 56,
     justifyContent: 'center',
     paddingHorizontal: 20,
   },
@@ -351,7 +351,7 @@ const styles = StyleSheet.create({
     padding: 5,
   },
   backButtonText: {
-    fontSize: 32,
+    fontSize: 34,
     color: colors.authText,
   },
   content: {
@@ -375,15 +375,15 @@ const styles = StyleSheet.create({
     height: 90,
   },
   title: {
-    fontSize: 26,
+    fontSize: 28,
     fontWeight: 'bold',
     color: colors.authText,
     textAlign: 'center',
     marginBottom: 10,
   },
   description: {
-    fontSize: 15,
-    lineHeight: 22,
+    fontSize: 18,
+    lineHeight: 25,
     color: colors.authText,
     textAlign: 'center',
     marginBottom: 26,
@@ -392,30 +392,30 @@ const styles = StyleSheet.create({
     width: '100%',
   },
   inputLabel: {
-    fontSize: 14,
+    fontSize: 16,
     fontWeight: '600',
     color: colors.authText,
     marginBottom: 8,
   },
   input: {
     width: '100%',
-    minHeight: 50,
+    minHeight: 56,
     backgroundColor: colors.card,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: '#D8DDE3',
     borderRadius: 10,
     paddingHorizontal: 14,
     marginBottom: 18,
     color: colors.authText,
-    fontSize: 15,
+    fontSize: 18,
   },
   passwordContainer: {
     flexDirection: 'row',
     alignItems: 'center',
     width: '100%',
-    minHeight: 50,
+    minHeight: 56,
     backgroundColor: colors.card,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: '#D8DDE3',
     borderRadius: 10,
     paddingHorizontal: 14,
@@ -425,13 +425,13 @@ const styles = StyleSheet.create({
     flex: 1,
     height: '100%',
     color: colors.authText,
-    fontSize: 15,
+    fontSize: 18,
   },
   eyeIcon: {
     paddingLeft: 10,
   },
   button: {
-    minHeight: 50,
+    minHeight: 56,
     backgroundColor: colors.authPrimary,
     borderRadius: 10,
     alignItems: 'center',
@@ -441,7 +441,7 @@ const styles = StyleSheet.create({
   },
   buttonText: {
     color: colors.card,
-    fontSize: 16,
+    fontSize: 18,
     fontWeight: 'bold',
   },
   secondaryButton: {
@@ -449,8 +449,8 @@ const styles = StyleSheet.create({
     paddingVertical: 16,
   },
   secondaryButtonText: {
-    color: colors.authPrimary,
-    fontSize: 14,
+    color: colors.primaryDark,
+    fontSize: 16,
     fontWeight: '600',
     textAlign: 'center',
   },
@@ -462,14 +462,14 @@ const styles = StyleSheet.create({
     marginTop: 10,
   },
   alertTitle: {
-    fontSize: 15,
+    fontSize: 18,
     fontWeight: 'bold',
     color: colors.authText,
     marginBottom: 6,
   },
   alertDescription: {
-    fontSize: 13,
-    lineHeight: 19,
+    fontSize: 16,
+    lineHeight: 22,
     color: colors.authText,
   },
   outlineButton: {
@@ -477,15 +477,15 @@ const styles = StyleSheet.create({
     minHeight: 48,
     alignItems: 'center',
     justifyContent: 'center',
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.authPrimary,
     borderRadius: 10,
     marginTop: 20,
     paddingHorizontal: 12,
   },
   outlineButtonText: {
-    color: colors.authPrimary,
-    fontSize: 15,
+    color: colors.primaryDark,
+    fontSize: 18,
     fontWeight: '600',
   },
 });

@@ -320,7 +320,7 @@ const styles = StyleSheet.create({
   },
 
   intro: {
-    fontSize: 16,
+    fontSize: 18,
     lineHeight: 24,
     color: colors.text,
     marginBottom: spacing.md,
@@ -334,7 +334,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.surface,
     borderRadius: radius.md,
     overflow: "hidden",
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: "#D9E2E8",
   },
 
@@ -350,16 +350,16 @@ const styles = StyleSheet.create({
   tituloSecao: {
     flex: 1,
     paddingRight: spacing.sm,
-    fontSize: 17,
+    fontSize: 18,
     lineHeight: 24,
     fontWeight: "600",
     color: colors.text,
   },
 
   seta: {
-    fontSize: 28,
+    fontSize: 30,
     fontWeight: "400",
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 
   accordionContent: {
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
   },
 
   textoSecao: {
-    fontSize: 16,
+    fontSize: 18,
     lineHeight: 25,
     color: colors.text,
   },
@@ -393,14 +393,14 @@ const styles = StyleSheet.create({
 
   estadoTexto: {
     marginTop: spacing.md,
-    fontSize: 16,
+    fontSize: 18,
     lineHeight: 24,
     color: colors.text,
     textAlign: "center",
   },
 
   erroTitulo: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: "700",
     color: colors.text,
     textAlign: "center",

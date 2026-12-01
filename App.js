@@ -473,11 +473,6 @@ export default function App() {
           setTelaNotificacoes(false);
           setAbaAtual("inicio");
         }}
-        onAbrirNotificacoes={() => {
-          setTelaConfiguracoes(false);
-          setOrigemNotificacoes("config");
-          setTelaNotificacoes(true);
-        }}
         onAbrirPrivacidade={() => {
           setTelaConfiguracoes(false);
           setOrigemPrivacidade("config");
@@ -817,7 +812,7 @@ const styles = StyleSheet.create({
     left: "7%",
     right: "7%",
     bottom: height * 0.145,
-    height: 52,
+    height: 56,
     backgroundColor: colors.onboardingPrimary,
     borderRadius: radius.sm + 1,
     justifyContent: "center",
@@ -838,7 +833,7 @@ const styles = StyleSheet.create({
   },
 
   textoPular: {
-    color: colors.onboardingLink,
+    color: colors.primaryDark,
     fontSize: typography.size.sm + 1,
     fontWeight: "bold",
   },
@@ -862,13 +857,13 @@ const styles = StyleSheet.create({
   placeholderText: {
     fontSize: typography.size.xl + 1,
     fontWeight: "700",
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 
   voltarText: {
     marginTop: spacing.xl,
     fontSize: typography.size.md,
     fontWeight: "600",
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 });

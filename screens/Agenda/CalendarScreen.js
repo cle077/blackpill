@@ -22,6 +22,7 @@ import {
   dosesPrevistasDoDia,
   mesclarAgenda,
 } from '../../services/tratamentoService';
+import { headerStyles } from '../../theme/header';
 
 LocaleConfig.locales['pt-br'] = {
   monthNames: [
@@ -243,7 +244,7 @@ export default function CalendarScreen({ onVoltar }) {
   const renderTratamento = ({ item }) => (
     <View style={styles.tratamentoItem}>
       <View style={styles.tratamentoIcone}>
-        <Ionicons name="medical" size={19} color={colors.primary} />
+        <Ionicons name="medical" size={22} color={colors.primary} />
       </View>
       <View style={styles.tratamentoInfo}>
         <Text style={styles.tratamentoNome}>
@@ -270,15 +271,6 @@ export default function CalendarScreen({ onVoltar }) {
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
       <View style={styles.header}>
-        <TouchableOpacity
-          style={styles.backButton}
-          activeOpacity={0.7}
-          onPress={onVoltar}
-          accessibilityRole="button"
-          accessibilityLabel="Voltar"
-        >
-          <Ionicons name="chevron-back" size={28} color={colors.text} />
-        </TouchableOpacity>
         <Text style={styles.headerTitle}>Calendário de tratamento</Text>
       </View>
 
@@ -348,7 +340,7 @@ export default function CalendarScreen({ onVoltar }) {
             <Text style={styles.errorText}>{erroAgenda}</Text>
           ) : agendaExibida.length === 0 ? (
             <View style={styles.emptyContainer}>
-              <Ionicons name="calendar-outline" size={27} color={colors.textSecondary} />
+              <Ionicons name="calendar-outline" size={30} color={colors.textSecondary} />
               <Text style={styles.emptyText}>Nenhum tratamento programado para este dia.</Text>
             </View>
           ) : (
@@ -370,7 +362,7 @@ export default function CalendarScreen({ onVoltar }) {
             }}
             activeOpacity={0.7}
           >
-            <Ionicons name="refresh" size={16} color={colors.primary} />
+            <Ionicons name="refresh" size={22} color={colors.primary} />
             <Text style={styles.refreshText}>Atualizar calendário</Text>
           </TouchableOpacity>
         </View>
@@ -385,30 +377,11 @@ const styles = StyleSheet.create({
     backgroundColor: colors.authBackground,
   },
   header: {
-    minHeight: 75,
-    backgroundColor: colors.authBackground,
-    justifyContent: 'center',
-    alignItems: 'center',
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    paddingHorizontal: spacing.lg,
-    position: 'relative',
-  },
-  backButton: {
-    position: 'absolute',
-    left: spacing.lg,
-    width: 48,
-    height: 48,
-    justifyContent: 'center',
-    alignItems: 'center',
-    zIndex: 1,
+    ...headerStyles.bar,
   },
   headerTitle: {
-    color: colors.text,
-    fontSize: typography.size.xl,
-    lineHeight: typography.size.xl + 8,
-    fontWeight: '800',
-    textAlign: 'center',
+    ...headerStyles.title,
+    paddingHorizontal: spacing.lg,
   },
   content: {
     flex: 1,
@@ -421,15 +394,15 @@ const styles = StyleSheet.create({
     width: '100%',
     backgroundColor: colors.card,
     borderRadius: radius.md,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     overflow: 'hidden',
   },
   arrow: {
-    color: colors.primary,
-    fontSize: 28,
-    fontWeight: '300',
-    lineHeight: 30,
+    color: colors.primaryDark,
+    fontSize: 30,
+    fontWeight: '500',
+    lineHeight: 41,
   },
   legend: {
     flexDirection: 'row',
@@ -456,7 +429,7 @@ const styles = StyleSheet.create({
     width: '100%',
     flex: 1,
     backgroundColor: colors.card,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     marginTop: spacing.lg,
     padding: spacing.md,
@@ -533,7 +506,7 @@ const styles = StyleSheet.create({
   },
   statusContainer: {
     alignItems: 'flex-end',
-    maxWidth: 82,
+    maxWidth: 110,
   },
   statusPonto: {
     width: 7,
@@ -542,7 +515,7 @@ const styles = StyleSheet.create({
     marginBottom: 3,
   },
   statusTexto: {
-    fontSize: 10,
+    fontSize: 14,
     fontWeight: '600',
     textAlign: 'right',
   },
@@ -554,7 +527,7 @@ const styles = StyleSheet.create({
     paddingTop: spacing.md,
   },
   refreshText: {
-    color: colors.primary,
+    color: colors.primaryDark,
     fontSize: typography.size.xs,
     fontWeight: '700',
   },

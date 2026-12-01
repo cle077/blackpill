@@ -17,6 +17,7 @@ import typography from "../../theme/typography";
 import radius from "../../theme/radius";
 
 import AccordionItem from "../../components/AccordionItem";
+import { headerStyles } from '../../theme/header';
 
 export default function PrivacidadeScreen({
   onVoltar,
@@ -35,7 +36,7 @@ export default function PrivacidadeScreen({
         >
           <Ionicons
             name="chevron-back"
-            size={28}
+            size={30}
             color={colors.text}
           />
         </TouchableOpacity>
@@ -54,7 +55,7 @@ export default function PrivacidadeScreen({
           <View style={styles.iconCircle}>
             <Ionicons
               name="shield-checkmark-outline"
-              size={20}
+              size={26}
               color={colors.primary}
             />
           </View>
@@ -114,7 +115,7 @@ export default function PrivacidadeScreen({
             <View style={styles.iconCircle}>
               <Ionicons
                 name="mail-outline"
-                size={20}
+                size={26}
                 color={colors.primary}
               />
             </View>
@@ -150,39 +151,15 @@ const styles = StyleSheet.create({
   // ---------- CABEÇALHO PADRONIZADO ----------
 
   header: {
-    minHeight: 75,
-    backgroundColor: colors.authBackground,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    shadowColor: colors.text,
-    shadowOpacity: 0.08,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   botaoVoltar: {
-    position: "absolute",
-    left: spacing.lg,
-    width: 48,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 1,
+    ...headerStyles.back,
   },
 
   headerTitle: {
-    fontSize: typography.size.xl,
-    lineHeight: typography.size.xl + 8,
-    fontWeight: "800",
-    color: colors.text,
-    textAlign: "center",
+    ...headerStyles.title,
   },
 
   // ---------- CONTEÚDO ----------
@@ -199,14 +176,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: spacing.lg,
     marginBottom: spacing.md,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
   },
 
   iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
@@ -220,7 +197,7 @@ const styles = StyleSheet.create({
   tituloTopo: {
     fontSize: typography.size.md,
     fontWeight: "700",
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 
   textoTopo: {
@@ -234,7 +211,7 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: radius.lg,
     padding: spacing.lg,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
   },
 
@@ -246,7 +223,7 @@ const styles = StyleSheet.create({
   titulo: {
     fontSize: typography.size.md,
     fontWeight: "700",
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 
   texto: {

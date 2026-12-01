@@ -45,8 +45,8 @@ const styles = StyleSheet.create({
   },
 
   imageSmall: {
-    width: 48,
-    height: 48,
+    width: 56,
+    height: 56,
     marginRight: spacing.md,
   },
 
@@ -55,7 +55,7 @@ const styles = StyleSheet.create({
   },
 
   name: {
-    fontSize: 17,
+    fontSize: 18,
     fontWeight: '700',
     color: colors.text,
     marginBottom: spacing.xs,

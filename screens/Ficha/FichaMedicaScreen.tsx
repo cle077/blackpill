@@ -179,7 +179,7 @@ function SexoField({
     <View style={styles.field}>
       <Text style={styles.label}>Sexo</Text>
       <TouchableOpacity style={styles.input} onPress={() => setOpen((o) => !o)}>
-        <Text style={{ color: value ? colors.text : colors.placeholder }}>
+        <Text style={{ color: value ? colors.text : colors.placeholder, fontSize: 18 }}>
           {value || "Selecione"}
         </Text>
       </TouchableOpacity>
@@ -435,6 +435,7 @@ const styles = StyleSheet.create({
 
   content: {
     paddingHorizontal: spacing.lg,
+    paddingTop: spacing.lg,
     paddingBottom: spacing['3xl'],
   },
 
@@ -442,70 +443,79 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.lg,
-    marginBottom: spacing.md,
+    marginBottom: spacing.lg,
     overflow: "hidden",
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    borderBottomWidth: 0,
   },
 
   field: {
-    minHeight: 54,
-    flexDirection: "row",
-    alignItems: "center",
-    borderBottomWidth: 1,
+    minHeight: 76,
+    justifyContent: "center",
+    paddingVertical: spacing.md + 2,
+    borderBottomWidth: 1.5,
     borderBottomColor: colors.border,
   },
 
   label: {
-    width: 135,
     fontSize: typography.size.sm,
     fontWeight: "600",
-    color: colors.text,
+    color: colors.textSecondary,
+    marginBottom: 6,
   },
 
   value: {
-    flex: 1,
-    paddingRight: 15,
-    textAlign: "right",
-    fontSize: typography.size.sm,
-    color: colors.textSecondary,
+    paddingRight: 36,
+    fontSize: typography.size.lg,
+    lineHeight: 26,
+    fontWeight: "500",
+    color: colors.text,
   },
 
   chevron: {
     position: "absolute",
     right: 0,
-    fontSize: 24,
+    top: "50%",
+    marginTop: -18,
+    fontSize: 26,
     color: colors.textSecondary,
-    lineHeight: 24,
+    lineHeight: 36,
   },
 
   input: {
-    flex: 1,
-    minHeight: 40,
-    borderWidth: 1,
+    minHeight: 56,
+    borderWidth: 1.5,
     borderColor: colors.border,
-    borderRadius: radius.sm,
-    paddingHorizontal: 9,
-    fontSize: 13,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    fontSize: typography.size.lg,
     color: colors.text,
-    textAlign: "right",
+    textAlign: "left",
+    backgroundColor: colors.background,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
   },
 
   textArea: {
-    minHeight: 74,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.sm,
+    minHeight: 112,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
     textAlign: "left",
     textAlignVertical: "top",
+    alignItems: "flex-start",
   },
 
   actions: {
-    flexDirection: "row",
+    flexDirection: "column-reverse",
     gap: spacing.md,
+    marginTop: spacing.xs,
   },
 
   cancelButton: {
-    flex: 1,
-    height: 46,
-    borderWidth: 1,
+    minHeight: 60,
+    borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.card,
@@ -514,14 +524,13 @@ const styles = StyleSheet.create({
   },
 
   cancelText: {
-    fontSize: 13,
-    fontWeight: "600",
+    fontSize: typography.size.lg,
+    fontWeight: "700",
     color: colors.textSecondary,
   },
 
   saveButton: {
-    flex: 1,
-    height: 46,
+    minHeight: 60,
     borderRadius: radius.md,
     backgroundColor: colors.primary,
     alignItems: "center",
@@ -529,23 +538,31 @@ const styles = StyleSheet.create({
   },
 
   saveText: {
-    fontSize: 13,
+    fontSize: typography.size.lg,
     fontWeight: "700",
     color: colors.card,
   },
 
   dropdown: {
-  marginTop: spacing.xs,
-  borderRadius: radius.sm,
-  backgroundColor: colors.card,
-  overflow: "hidden",
+    marginTop: spacing.sm,
+    borderRadius: radius.md,
+    backgroundColor: colors.card,
+    overflow: "hidden",
+    borderWidth: 1.5,
+    borderColor: colors.border,
   },
-dropdownItem: {
-  paddingVertical: spacing.sm,
-  paddingHorizontal: spacing.md,
+
+  dropdownItem: {
+    minHeight: 56,
+    justifyContent: "center",
+    paddingVertical: spacing.sm,
+    paddingHorizontal: spacing.md,
+    borderBottomWidth: 1,
+    borderBottomColor: colors.border,
   },
-dropdownItemText: {
-  fontSize: typography.size.sm,
-  color: colors.text,
-},
+
+  dropdownItemText: {
+    fontSize: typography.size.lg,
+    color: colors.text,
+  },
 });

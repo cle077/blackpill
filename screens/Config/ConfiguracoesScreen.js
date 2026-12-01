@@ -6,6 +6,8 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Linking,
+  Alert,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -14,10 +16,22 @@ import colors from "../../theme/colors";
 import spacing from "../../theme/spacing";
 import typography from "../../theme/typography";
 import radius from "../../theme/radius";
+import { headerStyles } from '../../theme/header';
+
+// Som, vibração e permissão dos avisos são controlados pelo próprio celular.
+async function abrirConfiguracoesDoCelular() {
+  try {
+    await Linking.openSettings();
+  } catch (e) {
+    Alert.alert(
+      "Não foi possível abrir",
+      "Abra as configurações do celular, procure por AlertaMed e toque em Notificações."
+    );
+  }
+}
 
 export default function ConfiguracoesScreen({
   onVoltar,
-  onAbrirNotificacoes,
   onAbrirPrivacidade,
   onAbrirSobre,
   onAbrirTermos,
@@ -40,7 +54,7 @@ export default function ConfiguracoesScreen({
         >
           <Ionicons
             name="chevron-back"
-            size={28}
+            size={30}
             color={colors.text}
           />
         </TouchableOpacity>
@@ -66,8 +80,8 @@ export default function ConfiguracoesScreen({
           <ItemMenu
             icon="notifications-outline"
             titulo="Notificações"
-            subtitulo="Sons, vibrações e lembretes"
-            onPress={onAbrirNotificacoes}
+            subtitulo="Som, vibração e avisos do celular"
+            onPress={abrirConfiguracoesDoCelular}
           />
         </View>
 
@@ -161,7 +175,7 @@ function ItemMenu({
       <View style={styles.itemIconCircle}>
         <Ionicons
           name={icon}
-          size={22}
+          size={26}
           color={colors.primary}
         />
       </View>
@@ -185,7 +199,7 @@ function ItemMenu({
       {onPress && (
         <Ionicons
           name="chevron-forward"
-          size={22}
+          size={26}
           color={colors.textSecondary}
         />
       )}
@@ -214,43 +228,15 @@ const styles = StyleSheet.create({
   /* HEADER IGUAL AO DA AGENDA */
 
   header: {
-    minHeight: 75,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-
-    shadowColor: colors.text,
-    shadowOpacity: 0.08,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   botaoVoltar: {
-    position: "absolute",
-    left: spacing.lg,
-
-    width: 48,
-    height: 48,
-
-    justifyContent: "center",
-    alignItems: "center",
-
-    zIndex: 1,
+    ...headerStyles.back,
   },
 
   headerTitle: {
-    fontSize: typography.size.xl,
-    lineHeight: typography.size.xl + 8,
-    fontWeight: "800",
-    color: colors.text,
+    ...headerStyles.title,
   },
 
   scroll: {
@@ -283,7 +269,7 @@ const styles = StyleSheet.create({
   },
 
   item: {
-    minHeight: 72,
+    minHeight: 80,
 
     flexDirection: "row",
     alignItems: "center",
@@ -292,10 +278,10 @@ const styles = StyleSheet.create({
   },
 
   itemIconCircle: {
-    width: 44,
-    height: 44,
+    width: 52,
+    height: 52,
 
-    borderRadius: 22,
+    borderRadius: 26,
 
     backgroundColor: colors.primaryLight,
 

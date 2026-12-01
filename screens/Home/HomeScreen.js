@@ -40,7 +40,7 @@ const ACOES_RAPIDAS = [
     icon: (
       <Feather
         name="plus"
-        size={20}
+        size={26}
         color={colors.card}
       />
     ),
@@ -52,7 +52,7 @@ const ACOES_RAPIDAS = [
     icon: (
       <Feather
         name="book-open"
-        size={20}
+        size={26}
         color={colors.primary}
       />
     ),
@@ -64,7 +64,7 @@ const ACOES_RAPIDAS = [
     icon: (
       <Feather
         name="calendar"
-        size={20}
+        size={26}
         color={colors.primary}
       />
     ),
@@ -76,7 +76,7 @@ const ACOES_RAPIDAS = [
     icon: (
       <Feather
         name="clipboard"
-        size={20}
+        size={26}
         color={colors.primary}
       />
     ),
@@ -171,15 +171,17 @@ export default function HomeScreen({
   }
 
   return (
+    <View style={styles.screen}>
+    <AppHeader
+      onPressBell={onPressBell}
+      onPressSettings={onPressSettings}
+    />
+
     <ScrollView
-      style={styles.screen}
+      style={styles.scroll}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <AppHeader
-        onPressBell={onPressBell}
-        onPressSettings={onPressSettings}
-      />
 
       <Text style={styles.greetingTitle}>
         Olá{nome ? `, ${nome.split(' ')[0]}` : ''}
@@ -192,7 +194,7 @@ export default function HomeScreen({
       {proximaDose && (
         <View style={styles.proximoCard}>
           <View style={styles.proximoHeaderRow}>
-            <Feather name="clock" size={16} color={colors.reminderDark} />
+            <Feather name="clock" size={22} color={colors.reminderDark} />
             <Text style={styles.proximoLabel}>Próximo remédio:</Text>
           </View>
 
@@ -205,7 +207,7 @@ export default function HomeScreen({
               onPress={handleConfirmarProximo}
               activeOpacity={0.85}
             >
-              <Feather name="check" size={18} color={colors.card} />
+              <Feather name="check" size={22} color={colors.card} />
               <Text style={styles.pillButtonPrimaryLabel}>Já tomei</Text>
             </TouchableOpacity>
 
@@ -214,7 +216,7 @@ export default function HomeScreen({
               onPress={onVerAgenda}
               activeOpacity={0.85}
             >
-              <Feather name="calendar" size={18} color={colors.primary} />
+              <Feather name="calendar" size={22} color={colors.primary} />
               <Text style={styles.pillButtonSecondaryLabel}>Ver Agenda</Text>
             </TouchableOpacity>
           </View>
@@ -225,7 +227,7 @@ export default function HomeScreen({
         icon={
           <MaterialCommunityIcons
             name="pill"
-            size={21}
+            size={26}
             color={colors.text}
           />
         }
@@ -245,7 +247,7 @@ export default function HomeScreen({
         >
           {dosesHoje.map((item) => (
             <View key={`${item.id_tratamento}-${item.nome_remedio}-${item.horario}`} style={styles.todayCard}>
-              <View style={styles.todayTime}><Feather name="clock" size={18} color={colors.primary} /><Text style={styles.todayTimeText}>{item.horario}</Text></View>
+              <View style={styles.todayTime}><Feather name="clock" size={22} color={colors.primary} /><Text style={styles.todayTimeText}>{item.horario}</Text></View>
               <Text style={styles.todayMedicine}>{item.nome_remedio}</Text>
             </View>
           ))}
@@ -256,7 +258,7 @@ export default function HomeScreen({
         icon={
           <Feather
             name="zap"
-            size={21}
+            size={26}
             color={colors.text}
           />
         }
@@ -274,6 +276,7 @@ export default function HomeScreen({
         }))}
       />
     </ScrollView>
+    </View>
   );
 }
 
@@ -281,6 +284,10 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+
+  scroll: {
+    flex: 1,
   },
 
   content: {
@@ -330,7 +337,7 @@ const styles = StyleSheet.create({
   proximoMedicamento: {
     fontSize: typography.size.md,
     fontWeight: '700',
-    color: colors.reminder,
+    color: colors.primaryDark,
     letterSpacing: 0.5,
     marginBottom: spacing.lg,
   },
@@ -343,18 +350,13 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
     gap: spacing.sm,
-    minHeight: 52,
+    minHeight: 56,
     borderRadius: radius.pill,
     paddingVertical: spacing.lg - 2,
     paddingHorizontal: spacing.xl,
   },
   pillButtonPrimary: {
-    backgroundColor: colors.primary,
-    shadowColor: colors.primary,
-    shadowOpacity: 0.28,
-    shadowRadius: 10,
-    shadowOffset: { width: 0, height: 6 },
-    elevation: 3,
+    backgroundColor: colors.primary,
   },
   pillButtonPrimaryLabel: {
     color: colors.card,
@@ -367,15 +369,15 @@ const styles = StyleSheet.create({
     borderColor: colors.primary,
   },
   pillButtonSecondaryLabel: {
-    color: colors.primary,
+    color: colors.primaryDark,
     fontSize: typography.size.md,
     fontWeight: typography.weight.bold,
   },
 
-  todayScroll: { maxHeight: 260, marginBottom: spacing.xl },
+  todayScroll: { maxHeight: 320, marginBottom: spacing.xl },
   todayList: { gap: spacing.sm },
-  todayCard: { minHeight: 64, paddingHorizontal: spacing.md, borderRadius: 14, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center' },
-  todayTime: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minWidth: 86 },
-  todayTimeText: { color: colors.primary, fontWeight: '700', fontSize: typography.size.md },
+  todayCard: { minHeight: 76, paddingHorizontal: spacing.md, borderRadius: 14, backgroundColor: colors.card, flexDirection: 'row', alignItems: 'center' },
+  todayTime: { flexDirection: 'row', alignItems: 'center', gap: spacing.xs, minWidth: 104 },
+  todayTimeText: { color: colors.primaryDark, fontWeight: '700', fontSize: typography.size.md },
   todayMedicine: { color: colors.text, fontWeight: '600', fontSize: typography.size.md },
 });

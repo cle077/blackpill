@@ -24,7 +24,7 @@ export default function PrimaryButton({
       {icon && (
         <Feather
           name={icon}
-          size={20}
+          size={26}
           color={colors.card}
           style={styles.icon}
         />
@@ -42,29 +42,19 @@ const styles = StyleSheet.create({
     backgroundColor: colors.primary,
     flexDirection: 'row',
     alignItems: 'center',
-    justifyContent: 'center',
-
-    shadowColor: colors.primary,
-    shadowOpacity: 0.28,
-    shadowRadius: 10,
-    shadowOffset: {
-      width: 0,
-      height: 6,
-    },
-
-    elevation: 3,
+    justifyContent: 'center',
   },
 
   block: {
     width: '100%',
-    minHeight: 56,
+    minHeight: 60,
     borderRadius: radius.lg,
     paddingVertical: spacing.lg,
     paddingHorizontal: spacing.xl,
   },
 
   pill: {
-    minHeight: 52,
+    minHeight: 56,
     borderRadius: radius.pill,
     paddingVertical: spacing.lg - 2,
     paddingHorizontal: spacing.xl + spacing.sm,
@@ -77,7 +67,7 @@ const styles = StyleSheet.create({
 
   label: {
     color: colors.card,
-    fontSize: typography.size.md,
+    fontSize: typography.size.lg,
     fontWeight: typography.weight.bold,
   },
 });

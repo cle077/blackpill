@@ -18,6 +18,7 @@ import typography from "../../theme/typography";
 import radius from "../../theme/radius";
 
 import api from "../../services/api";
+import { headerStyles } from '../../theme/header';
 
 function calcularIdade(dataNascimentoIso) {
   const nascimento = new Date(dataNascimentoIso);
@@ -235,7 +236,7 @@ export default function PerfilScreen({
               <View style={styles.iconCircle}>
                 <Ionicons
                   name={item.icon}
-                  size={23}
+                  size={26}
                   color={colors.primary}
                 />
               </View>
@@ -254,7 +255,7 @@ export default function PerfilScreen({
 
               <Ionicons
                 name="chevron-forward"
-                size={22}
+                size={26}
                 color={colors.textSecondary}
               />
 
@@ -291,57 +292,11 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    height: 75,
-
-    backgroundColor:
-      colors.authBackground,
-
-    justifyContent:
-      "center",
-
-    alignItems:
-      "center",
-
-    borderBottomWidth: 1,
-
-    borderBottomColor:
-      colors.border,
-
-    paddingHorizontal:
-      spacing.lg,
-
-    shadowColor:
-      colors.text,
-
-    shadowOpacity:
-      0.08,
-
-    shadowRadius:
-      5,
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   headerTitle: {
-    color:
-      colors.text,
-
-    fontSize:
-      typography.size.xl,
-
-    lineHeight:
-      typography.size.xl + 8,
-
-    fontWeight:
-      "800",
-
-    textAlign:
-      "center",
+    ...headerStyles.title,
   },
 
   /* SCROLL */
@@ -389,14 +344,7 @@ const styles = StyleSheet.create({
       0.05,
 
     shadowRadius:
-      6,
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    elevation: 1,
+      6,
   },
 
   avatar: {
@@ -483,14 +431,7 @@ const styles = StyleSheet.create({
       0.05,
 
     shadowRadius:
-      6,
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    elevation: 1,
+      6,
   },
 
   item: {
@@ -514,10 +455,10 @@ const styles = StyleSheet.create({
   },
 
   iconCircle: {
-    width: 48,
-    height: 48,
+    width: 56,
+    height: 56,
 
-    borderRadius: 24,
+    borderRadius: 28,
 
     backgroundColor:
       colors.primaryLight,
@@ -573,7 +514,7 @@ const styles = StyleSheet.create({
     marginTop:
       spacing.lg,
 
-    minHeight: 50,
+    minHeight: 56,
 
     paddingHorizontal:
       spacing.lg,

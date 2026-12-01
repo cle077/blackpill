@@ -1,13 +1,12 @@
-import React, { useState } from "react";
+import React, { useCallback, useEffect, useState } from "react";
 
 import {
   View,
   Text,
   StyleSheet,
   TouchableOpacity,
-  Switch,
   ScrollView,
-  Modal,
+  ActivityIndicator,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -16,49 +15,120 @@ import colors from "../../theme/colors";
 import spacing from "../../theme/spacing";
 import typography from "../../theme/typography";
 import radius from "../../theme/radius";
+import { headerStyles } from "../../theme/header";
+
+import { listarTratamentos } from "../../services/tratamentoService";
+import { gerarHistoricoNotificacoes } from "../../services/notificationService";
+
+const DIAS_SEMANA = [
+  "domingo",
+  "segunda-feira",
+  "terça-feira",
+  "quarta-feira",
+  "quinta-feira",
+  "sexta-feira",
+  "sábado",
+];
+
+const MESES = [
+  "janeiro",
+  "fevereiro",
+  "março",
+  "abril",
+  "maio",
+  "junho",
+  "julho",
+  "agosto",
+  "setembro",
+  "outubro",
+  "novembro",
+  "dezembro",
+];
+
+const DIAS_DO_HISTORICO = 14;
+
+function chaveDoDia(data) {
+  return `${data.getFullYear()}-${data.getMonth()}-${data.getDate()}`;
+}
+
+function rotuloDoDia(data, hoje) {
+  const ontem = new Date(hoje);
+  ontem.setDate(hoje.getDate() - 1);
+
+  if (chaveDoDia(data) === chaveDoDia(hoje)) {
+    return "Hoje";
+  }
+
+  if (chaveDoDia(data) === chaveDoDia(ontem)) {
+    return "Ontem";
+  }
+
+  const diaSemana = DIAS_SEMANA[data.getDay()];
+
+  return `${diaSemana.charAt(0).toUpperCase()}${diaSemana.slice(1)}, ${data.getDate()} de ${MESES[data.getMonth()]}`;
+}
+
+// Agrupa os avisos (já ordenados do mais recente ao mais antigo) por dia.
+function agruparPorDia(avisos, hoje) {
+  const grupos = [];
+
+  avisos.forEach((aviso) => {
+    const chave = chaveDoDia(aviso.dataHora);
+    const ultimo = grupos[grupos.length - 1];
+
+    if (ultimo && ultimo.chave === chave) {
+      ultimo.itens.push(aviso);
+    } else {
+      grupos.push({
+        chave,
+        rotulo: rotuloDoDia(aviso.dataHora, hoje),
+        itens: [aviso],
+      });
+    }
+  });
+
+  return grupos;
+}
 
 export default function Notificacoes({ onVoltar }) {
-  const [notificacoesMedicamentos, setNotificacoesMedicamentos] =
-    useState(true);
+  const [carregando, setCarregando] = useState(true);
+  const [erro, setErro] = useState(false);
+  const [grupos, setGrupos] = useState([]);
 
-  const [avisarNoHorario, setAvisarNoHorario] =
-    useState(true);
+  const carregar = useCallback(async () => {
+    setCarregando(true);
+    setErro(false);
 
-  const [avisarAntes, setAvisarAntes] =
-    useState(false);
+    try {
+      const tratamentos = await listarTratamentos();
+      const agora = new Date();
 
-  const [som, setSom] =
-    useState(true);
+      const avisos = gerarHistoricoNotificacoes(
+        tratamentos,
+        agora,
+        DIAS_DO_HISTORICO
+      );
 
-  const [vibracao, setVibracao] =
-    useState(true);
+      setGrupos(agruparPorDia(avisos, agora));
+    } catch (e) {
+      console.log(
+        "Erro ao carregar histórico de notificações:",
+        e?.response?.data || e.message
+      );
+      setErro(true);
+    } finally {
+      setCarregando(false);
+    }
+  }, []);
 
-  const [antecedencia, setAntecedencia] =
-    useState("10 minutos");
-
-  
-  const [mostrarAntecedencia, setMostrarAntecedencia] =
-    useState(false);
-
-  const opcoesAntecedencia = [
-    "5 minutos",
-    "10 minutos",
-    "15 minutos",
-    "30 minutos",
-    "1 hora",
-  ];
-
-  function selecionarAntecedencia(opcao) {
-    setAntecedencia(opcao);
-    setMostrarAntecedencia(false);
-  }
+  useEffect(() => {
+    carregar();
+  }, [carregar]);
 
   return (
     <View style={styles.container}>
-
-      {/* HEADER IGUAL AO DA CONFIGURAÇÕES */}
+      {/* HEADER PADRÃO */}
       <View style={styles.header}>
-
         <TouchableOpacity
           style={styles.botaoVoltar}
           onPress={onVoltar}
@@ -68,15 +138,12 @@ export default function Notificacoes({ onVoltar }) {
         >
           <Ionicons
             name="chevron-back"
-            size={28}
+            size={30}
             color={colors.text}
           />
         </TouchableOpacity>
 
-        <Text style={styles.headerTitle}>
-          Notificações
-        </Text>
-
+        <Text style={styles.headerTitle}>Notificações</Text>
       </View>
 
       <ScrollView
@@ -84,395 +151,134 @@ export default function Notificacoes({ onVoltar }) {
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
         bounces={true}
-        keyboardShouldPersistTaps="handled"
       >
-
-        {/* GERAL */}
-        <Text style={styles.sectionLabel}>
-          CONFIGURAÇÕES
+        <Text style={styles.intro}>
+          Aqui ficam os avisos de medicamentos dos últimos{" "}
+          {DIAS_DO_HISTORICO} dias.
         </Text>
 
-        <View style={styles.card}>
+        {/* CARREGANDO */}
+        {carregando && (
+          <ActivityIndicator
+            size="large"
+            color={colors.primary}
+            style={styles.carregando}
+          />
+        )}
 
-          {/* NOTIFICAÇÕES DE MEDICAMENTOS */}
-          <View style={styles.configuracao}>
-
-            <View style={styles.iconCircle}>
-              <Ionicons
-                name="notifications-outline"
-                size={22}
-                color={colors.primary}
-              />
-            </View>
-
-            <View style={styles.textos}>
-              <Text style={styles.titulo}>
-                Notificações de medicamentos
-              </Text>
-
-              <Text style={styles.descricao}>
-                Receba avisos sobre seus horários de medicamentos.
-              </Text>
-            </View>
-
-            <Switch
-              value={notificacoesMedicamentos}
-              onValueChange={(valor) => {
-                setNotificacoesMedicamentos(valor);
-
-                if (!valor) {
-                  setMostrarAntecedencia(false);
-                }
-              }}
-              trackColor={{
-                false: colors.switchTrack,
-                true: colors.switchTrackActive,
-              }}
-              thumbColor={
-                notificacoesMedicamentos
-                  ? colors.reminder
-                  : "#FFFFFF"
-              }
+        {/* ERRO */}
+        {!carregando && erro && (
+          <View style={styles.estadoVazio}>
+            <Ionicons
+              name="alert-circle-outline"
+              size={44}
+              color={colors.textSecondary}
             />
 
-          </View>
-
-          <View style={styles.divisor} />
-
-          {/* AVISAR NO HORÁRIO */}
-          <View
-            style={[
-              styles.configuracao,
-              !notificacoesMedicamentos &&
-                styles.configuracaoDesativada,
-            ]}
-          >
-
-            <View style={styles.iconCircle}>
-              <Ionicons
-                name="alarm-outline"
-                size={22}
-                color={colors.primary}
-              />
-            </View>
-
-            <View style={styles.textos}>
-              <Text style={styles.titulo}>
-                Avisar no horário
-              </Text>
-
-              <Text style={styles.descricao}>
-                Notificar quando chegar a hora do medicamento.
-              </Text>
-            </View>
-
-            <Switch
-              value={avisarNoHorario}
-              onValueChange={setAvisarNoHorario}
-              disabled={!notificacoesMedicamentos}
-              trackColor={{
-                false: colors.switchTrack,
-                true: colors.switchTrackActive,
-              }}
-              thumbColor={
-                avisarNoHorario
-                  ? colors.reminder
-                  : "#FFFFFF"
-              }
-            />
-
-          </View>
-
-          <View style={styles.divisor} />
-
-          {/* AVISAR ANTES */}
-          <View
-            style={[
-              styles.configuracao,
-              !notificacoesMedicamentos &&
-                styles.configuracaoDesativada,
-            ]}
-          >
-
-            <View style={styles.iconCircle}>
-              <Ionicons
-                name="time-outline"
-                size={22}
-                color={colors.primary}
-              />
-            </View>
-
-            <View style={styles.textos}>
-              <Text style={styles.titulo}>
-                Avisar antes
-              </Text>
-
-              <Text style={styles.descricao}>
-                Receba um aviso antes do horário programado.
-              </Text>
-            </View>
-
-            <Switch
-              value={avisarAntes}
-              onValueChange={setAvisarAntes}
-              disabled={!notificacoesMedicamentos}
-              trackColor={{
-                false: colors.switchTrack,
-                true: colors.switchTrackActive,
-              }}
-              thumbColor={
-                avisarAntes
-                  ? colors.reminder
-                  : "#FFFFFF"
-              }
-            />
-
-          </View>
-
-          {/* ANTECEDÊNCIA */}
-          {avisarAntes && notificacoesMedicamentos && (
-            <>
-              <View style={styles.divisor} />
-
-              <View style={styles.antecedenciaContainer}>
-
-                <Text style={styles.label}>
-                  Tempo de antecedência
-                </Text>
-
-                <TouchableOpacity
-                  style={styles.campo}
-                  onPress={() =>
-                    setMostrarAntecedencia(true)
-                  }
-                  activeOpacity={0.7}
-                >
-
-                  <Text style={styles.valor}>
-                    {antecedencia}
-                  </Text>
-
-                  <Ionicons
-                    name="chevron-forward"
-                    size={22}
-                    color={colors.textSecondary}
-                  />
-
-                </TouchableOpacity>
-
-              </View>
-            </>
-          )}
-
-          <View style={styles.divisor} />
-
-          {/* SOM */}
-          <View
-            style={[
-              styles.configuracao,
-              !notificacoesMedicamentos &&
-                styles.configuracaoDesativada,
-            ]}
-          >
-
-            <View style={styles.iconCircle}>
-              <Ionicons
-                name="volume-medium-outline"
-                size={22}
-                color={colors.primary}
-              />
-            </View>
-
-            <View style={styles.textos}>
-              <Text style={styles.titulo}>
-                Som
-              </Text>
-
-              <Text style={styles.descricao}>
-                Reproduzir som na notificação.
-              </Text>
-            </View>
-
-            <Switch
-              value={som}
-              onValueChange={setSom}
-              disabled={!notificacoesMedicamentos}
-              trackColor={{
-                false: colors.switchTrack,
-                true: colors.switchTrackActive,
-              }}
-              thumbColor={
-                som
-                  ? colors.reminder
-                  : "#FFFFFF"
-              }
-            />
-
-          </View>
-
-          <View style={styles.divisor} />
-
-          {/* VIBRAÇÃO */}
-          <View
-            style={[
-              styles.configuracao,
-              !notificacoesMedicamentos &&
-                styles.configuracaoDesativada,
-            ]}
-          >
-
-            <View style={styles.iconCircle}>
-              <Ionicons
-                name="phone-portrait-outline"
-                size={22}
-                color={colors.primary}
-              />
-            </View>
-
-            <View style={styles.textos}>
-              <Text style={styles.titulo}>
-                Vibração
-              </Text>
-
-              <Text style={styles.descricao}>
-                Vibrar ao receber aviso.
-              </Text>
-            </View>
-
-            <Switch
-              value={vibracao}
-              onValueChange={setVibracao}
-              disabled={!notificacoesMedicamentos}
-              trackColor={{
-                false: colors.switchTrack,
-                true: colors.switchTrackActive,
-              }}
-              thumbColor={
-                vibracao
-                  ? colors.reminder
-                  : "#FFFFFF"
-              }
-            />
-
-          </View>
-
-        </View>
-
-        <View style={styles.espacoInferior} />
-
-      </ScrollView>
-
-      {/* MODAL DE ANTECEDÊNCIA */}
-      <Modal
-        visible={mostrarAntecedencia}
-        transparent={true}
-        animationType="fade"
-        onRequestClose={() =>
-          setMostrarAntecedencia(false)
-        }
-      >
-        <View style={styles.modalFundo}>
-
-          <View style={styles.modalContainer}>
-
-            <Text style={styles.modalTitulo}>
-              Tempo de antecedência
+            <Text style={styles.estadoTitulo}>
+              Não foi possível carregar
             </Text>
 
-            {opcoesAntecedencia.map((opcao) => (
-              <TouchableOpacity
-                key={opcao}
-                style={styles.opcao}
-                onPress={() =>
-                  selecionarAntecedencia(opcao)
-                }
-                activeOpacity={0.7}
-              >
-                <Text
-                  style={[
-                    styles.textoOpcao,
-                    antecedencia === opcao &&
-                      styles.opcaoSelecionada,
-                  ]}
-                >
-                  {opcao}
-                </Text>
-              </TouchableOpacity>
-            ))}
+            <Text style={styles.estadoTexto}>
+              Verifique sua conexão e tente novamente.
+            </Text>
 
             <TouchableOpacity
-              style={styles.botaoCancelar}
-              onPress={() =>
-                setMostrarAntecedencia(false)
-              }
-              activeOpacity={0.7}
+              style={styles.botaoTentar}
+              onPress={carregar}
+              activeOpacity={0.8}
+              accessibilityRole="button"
             >
-              <Text style={styles.textoCancelar}>
-                Cancelar
+              <Text style={styles.botaoTentarTexto}>
+                Tentar novamente
               </Text>
             </TouchableOpacity>
-
           </View>
+        )}
 
-        </View>
-      </Modal>
+        {/* SEM AVISOS */}
+        {!carregando && !erro && grupos.length === 0 && (
+          <View style={styles.estadoVazio}>
+            <Ionicons
+              name="notifications-off-outline"
+              size={44}
+              color={colors.textSecondary}
+            />
 
+            <Text style={styles.estadoTitulo}>
+              Nenhum aviso ainda
+            </Text>
+
+            <Text style={styles.estadoTexto}>
+              Os avisos dos seus medicamentos vão aparecer aqui depois
+              que tocarem.
+            </Text>
+          </View>
+        )}
+
+        {/* HISTÓRICO */}
+        {!carregando &&
+          !erro &&
+          grupos.map((grupo) => (
+            <View key={grupo.chave}>
+              <Text style={styles.sectionLabel}>
+                {grupo.rotulo}
+              </Text>
+
+              <View style={styles.card}>
+                {grupo.itens.map((aviso, indice) => (
+                  <View key={aviso.id}>
+                    {indice > 0 && <View style={styles.divisor} />}
+
+                    <View style={styles.aviso}>
+                      <View style={styles.iconCircle}>
+                        <Ionicons
+                          name="notifications-outline"
+                          size={26}
+                          color={colors.primaryDark}
+                        />
+                      </View>
+
+                      <View style={styles.textos}>
+                        <Text style={styles.titulo}>
+                          {aviso.nome}
+                          {aviso.dosagem ? ` (${aviso.dosagem})` : ""}
+                        </Text>
+
+                        <Text style={styles.descricao}>
+                          Aviso às {aviso.horario}
+                        </Text>
+                      </View>
+                    </View>
+                  </View>
+                ))}
+              </View>
+            </View>
+          ))}
+
+        <View style={styles.espacoInferior} />
+      </ScrollView>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-
-  /* CONTAINER */
-
   container: {
     flex: 1,
     backgroundColor: colors.authBackground,
   },
 
-  /* HEADER IGUAL AO DA CONFIGURAÇÕES */
-
   header: {
-    minHeight: 75,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-
-    shadowColor: colors.text,
-    shadowOpacity: 0.08,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   botaoVoltar: {
-    position: "absolute",
-    left: spacing.lg,
-
-    width: 48,
-    height: 48,
-
-    justifyContent: "center",
-    alignItems: "center",
-
-    zIndex: 1,
+    ...headerStyles.back,
   },
 
   headerTitle: {
-    fontSize: typography.size.xl,
-    lineHeight: typography.size.xl + 8,
-    fontWeight: "800",
-    color: colors.text,
+    ...headerStyles.title,
   },
-
-  /* SCROLL */
 
   scroll: {
     flex: 1,
@@ -484,61 +290,51 @@ const styles = StyleSheet.create({
     paddingBottom: spacing["3xl"],
   },
 
-  /* TÍTULO DA SEÇÃO */
-
-  sectionLabel: {
-    fontSize: typography.size.sm,
-    lineHeight: typography.size.sm + 5,
-    fontWeight: "700",
+  intro: {
+    fontSize: typography.size.md,
+    lineHeight: 26,
     color: colors.textSecondary,
-
-    marginTop: spacing.xl,
-    marginBottom: spacing.sm,
-
-    letterSpacing: 0.6,
+    marginTop: spacing.lg,
   },
 
-  /* CARD */
+  carregando: {
+    marginTop: spacing["3xl"],
+  },
+
+  sectionLabel: {
+    fontSize: typography.size.md,
+    lineHeight: typography.size.md + 6,
+    fontWeight: "700",
+    color: colors.text,
+    marginTop: spacing.xl,
+    marginBottom: spacing.sm,
+  },
 
   card: {
     backgroundColor: colors.card,
     borderRadius: radius.lg,
     paddingHorizontal: spacing.lg,
     overflow: "hidden",
+    borderWidth: 1.5,
+    borderColor: colors.border,
   },
 
-  /* CONFIGURAÇÃO */
-
-  configuracao: {
+  aviso: {
     minHeight: 88,
-
     flexDirection: "row",
     alignItems: "center",
-
     paddingVertical: spacing.md,
   },
 
-  configuracaoDesativada: {
-    opacity: 0.5,
-  },
-
-  /* ÍCONE */
-
   iconCircle: {
-    width: 44,
-    height: 44,
-
-    borderRadius: 22,
-
+    width: 52,
+    height: 52,
+    borderRadius: 26,
     backgroundColor: colors.primaryLight,
-
     alignItems: "center",
     justifyContent: "center",
-
     marginRight: spacing.md,
   },
-
-  /* TEXTOS */
 
   textos: {
     flex: 1,
@@ -548,147 +344,67 @@ const styles = StyleSheet.create({
   titulo: {
     fontSize: typography.size.md,
     lineHeight: typography.size.md + 6,
-
     fontWeight: "600",
-
     color: colors.text,
-
     marginBottom: spacing.xs,
   },
 
   descricao: {
     fontSize: typography.size.sm,
-    lineHeight: typography.size.sm + 5,
-
+    lineHeight: typography.size.sm + 6,
     color: colors.textSecondary,
   },
 
-  /* DIVISOR */
-
   divisor: {
-    height: 1,
+    height: 1.5,
     backgroundColor: colors.border,
   },
 
-  /* ANTECEDÊNCIA */
-
-  antecedenciaContainer: {
-    paddingVertical: spacing.md,
-  },
-
-  label: {
-    fontSize: typography.size.md,
-    lineHeight: typography.size.md + 6,
-
-    fontWeight: "600",
-    color: colors.text,
-
-    marginBottom: spacing.sm,
-  },
-
-  campo: {
-    width: "100%",
-    minHeight: 52,
-
-    borderWidth: 1,
-    borderColor: colors.border,
-
-    borderRadius: radius.md,
-
-    paddingHorizontal: spacing.md,
-
-    flexDirection: "row",
+  estadoVazio: {
     alignItems: "center",
-    justifyContent: "space-between",
-
     backgroundColor: colors.card,
-  },
-
-  valor: {
-    fontSize: typography.size.md,
-    color: colors.text,
-  },
-
-  /* MODAL */
-
-  modalFundo: {
-    flex: 1,
-
-    backgroundColor: "rgba(0, 0, 0, 0.35)",
-
-    justifyContent: "center",
-    alignItems: "center",
-
-    paddingHorizontal: spacing.lg,
-  },
-
-  modalContainer: {
-    width: "100%",
-
-    backgroundColor: colors.card,
-
     borderRadius: radius.lg,
-
-    padding: spacing.lg,
-
-    elevation: 8,
-
-    shadowColor: colors.text,
-    shadowOffset: {
-      width: 0,
-      height: 3,
-    },
-    shadowOpacity: 0.2,
-    shadowRadius: 6,
+    borderWidth: 1.5,
+    borderColor: colors.border,
+    paddingVertical: spacing["2xl"],
+    paddingHorizontal: spacing.lg,
+    marginTop: spacing.xl,
   },
 
-  modalTitulo: {
+  estadoTitulo: {
     fontSize: typography.size.lg,
     lineHeight: typography.size.lg + 6,
-
     fontWeight: "700",
-
     color: colors.text,
-
-    marginBottom: spacing.sm,
+    textAlign: "center",
+    marginTop: spacing.md,
   },
 
-  opcao: {
-    minHeight: 52,
-
-    justifyContent: "center",
-
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-  },
-
-  textoOpcao: {
+  estadoTexto: {
     fontSize: typography.size.md,
-    color: colors.text,
-  },
-
-  opcaoSelecionada: {
-    color: colors.reminder,
-    fontWeight: "700",
-  },
-
-  botaoCancelar: {
-    height: 45,
-
-    justifyContent: "center",
-    alignItems: "center",
-
+    lineHeight: 26,
+    color: colors.textSecondary,
+    textAlign: "center",
     marginTop: spacing.sm,
   },
 
-  textoCancelar: {
-    fontSize: typography.size.sm,
-    fontWeight: "600",
-    color: colors.textSecondary,
+  botaoTentar: {
+    minHeight: 56,
+    alignSelf: "stretch",
+    alignItems: "center",
+    justifyContent: "center",
+    backgroundColor: colors.primary,
+    borderRadius: radius.md,
+    marginTop: spacing.lg,
+  },
+
+  botaoTentarTexto: {
+    fontSize: typography.size.lg,
+    fontWeight: "700",
+    color: colors.card,
   },
 
   espacoInferior: {
     height: spacing.xl,
   },
-
 });

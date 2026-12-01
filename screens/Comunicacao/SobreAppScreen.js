@@ -17,6 +17,7 @@ import typography from "../../theme/typography";
 import radius from "../../theme/radius";
 
 import AccordionItem from "../../components/AccordionItem";
+import { headerStyles } from '../../theme/header';
 
 export default function SobreAppScreen({
   onVoltar,
@@ -33,7 +34,7 @@ export default function SobreAppScreen({
         >
           <Ionicons
             name="chevron-back"
-            size={28}
+            size={30}
             color={colors.text}
           />
         </TouchableOpacity>
@@ -107,7 +108,7 @@ export default function SobreAppScreen({
             <View style={styles.iconCircle}>
               <Ionicons
                 name="mail-outline"
-                size={20}
+                size={26}
                 color={colors.primary}
               />
             </View>
@@ -125,7 +126,7 @@ export default function SobreAppScreen({
 
             <Ionicons
               name="chevron-forward"
-              size={18}
+              size={22}
               color={colors.textSecondary}
             />
           </View>
@@ -146,37 +147,15 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    minHeight: 75,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    shadowColor: colors.text,
-    shadowOpacity: 0.08,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   botaoVoltar: {
-    position: "absolute",
-    left: spacing.lg,
-    width: 48,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 1,
+    ...headerStyles.back,
   },
 
   headerTitle: {
-    fontSize: typography.size.xl,
-    lineHeight: typography.size.xl + 8,
-    fontWeight: "800",
-    color: colors.text,
+    ...headerStyles.title,
   },
 
   scroll: {
@@ -198,8 +177,8 @@ const styles = StyleSheet.create({
   },
 
   logoCircle: {
-    width: 44,
-    height: 44,
+    width: 52,
+    height: 52,
     borderRadius: radius.md,
     backgroundColor: colors.card,
     alignItems: "center",
@@ -246,9 +225,9 @@ const styles = StyleSheet.create({
   },
 
   iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
@@ -258,7 +237,7 @@ const styles = StyleSheet.create({
   titulo: {
     fontSize: typography.size.md,
     fontWeight: "700",
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 
   texto: {

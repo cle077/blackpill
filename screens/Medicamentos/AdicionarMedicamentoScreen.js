@@ -19,6 +19,7 @@ import SearchBar from "../../components/SearchBar";
 import TipCard from "../../components/TipCard";
 
 import api from "../../services/api";
+import { headerStyles } from '../../theme/header';
 
 export default function AdicionarMedicamentoScreen({
   onVoltar,
@@ -82,7 +83,7 @@ export default function AdicionarMedicamentoScreen({
         >
           <Ionicons
             name="chevron-back"
-            size={28}
+            size={30}
             color={colors.text}
           />
         </TouchableOpacity>
@@ -171,7 +172,7 @@ export default function AdicionarMedicamentoScreen({
                 <View style={styles.medicamentoIcon}>
                   <Ionicons
                     name="medkit-outline"
-                    size={26}
+                    size={30}
                     color={colors.primary}
                   />
                 </View>
@@ -204,7 +205,7 @@ export default function AdicionarMedicamentoScreen({
 
                 <Ionicons
                   name="chevron-forward"
-                  size={22}
+                  size={26}
                   color={colors.textSecondary}
                 />
               </TouchableOpacity>
@@ -229,39 +230,15 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    minHeight: 75,
-    backgroundColor: colors.authBackground,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    shadowColor: colors.text,
-    shadowOpacity: 0.08,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   backButton: {
-    position: "absolute",
-    left: spacing.lg,
-    width: 48,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 1,
+    ...headerStyles.back,
   },
 
   headerTitle: {
-    color: colors.text,
-    fontSize: typography.size.xl,
-    lineHeight: typography.size.xl + 8,
-    fontWeight: "800",
-    textAlign: "center",
+    ...headerStyles.title,
   },
 
   screen: {
@@ -277,15 +254,15 @@ const styles = StyleSheet.create({
   question: {
     fontSize: typography.size.xl,
     fontWeight: "700",
-    color: colors.primary,
+    color: colors.primaryDark,
     lineHeight: 28,
     marginBottom: spacing.md,
   },
 
   subtext: {
-    fontSize: 13.5,
+    fontSize: 16,
     color: colors.textSecondary,
-    lineHeight: 20,
+    lineHeight: 22,
     marginBottom: spacing.xl + 2,
   },
 
@@ -302,15 +279,15 @@ const styles = StyleSheet.create({
 
   loadingText: {
     marginLeft: spacing.sm,
-    fontSize: 16,
+    fontSize: 18,
     color: colors.textSecondary,
   },
 
   errorText: {
-    fontSize: 16,
+    fontSize: 18,
     color: colors.error,
     textAlign: "center",
-    lineHeight: 22,
+    lineHeight: 25,
     marginTop: spacing.md,
   },
 
@@ -319,16 +296,16 @@ const styles = StyleSheet.create({
   },
 
   resultsTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "700",
     color: colors.text,
     marginBottom: spacing.md,
   },
 
   medicamentoCard: {
-    minHeight: 82,
+    minHeight: 92,
     backgroundColor: colors.authBackground,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: 14,
     marginBottom: spacing.md,
@@ -340,8 +317,8 @@ const styles = StyleSheet.create({
 
   medicamentoIcon: {
     width: 50,
-    height: 50,
-    borderRadius: 25,
+    height: 56,
+    borderRadius: 14,
     backgroundColor: colors.background,
     justifyContent: "center",
     alignItems: "center",
@@ -353,14 +330,14 @@ const styles = StyleSheet.create({
   },
 
   medicamentoNome: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "700",
     color: colors.text,
     marginBottom: 3,
   },
 
   medicamentoMarca: {
-    fontSize: 15,
+    fontSize: 18,
     color: colors.textSecondary,
     marginBottom: 4,
   },
@@ -372,7 +349,7 @@ const styles = StyleSheet.create({
   },
 
   detailText: {
-    fontSize: 14,
+    fontSize: 16,
     color: colors.textSecondary,
   },
 
@@ -384,7 +361,7 @@ const styles = StyleSheet.create({
   },
 
   emptyTitle: {
-    fontSize: 18,
+    fontSize: 20,
     fontWeight: "700",
     color: colors.text,
     textAlign: "center",
@@ -393,9 +370,9 @@ const styles = StyleSheet.create({
   },
 
   emptyText: {
-    fontSize: 16,
+    fontSize: 18,
     color: colors.textSecondary,
-    lineHeight: 22,
+    lineHeight: 25,
     textAlign: "center",
   },
 });
