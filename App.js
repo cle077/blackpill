@@ -1,6 +1,8 @@
 
 import React, { useState, useEffect } from "react";
 
+import { SafeAreaProvider, SafeAreaView } from "react-native-safe-area-context";
+
 import Splash from "./screens/Splash/Splash";
 
 import api from "./services/api";
@@ -71,7 +73,9 @@ const telas = [
   require("./assets/onboarding/onboarding3/onboarding3.png"),
 ];
 
-export default function App() {
+function AppContent() {
+
+  
   const [splash, setSplash] = useState(true);
 
   const [telaAtual, setTelaAtual] = useState(0);
@@ -867,3 +871,16 @@ const styles = StyleSheet.create({
     color: colors.primaryDark,
   },
 });
+
+export default function App() {
+  return (
+    <SafeAreaProvider>
+      <SafeAreaView
+        style={{ flex: 1, backgroundColor: colors.card }}
+        edges={["bottom"]}
+      >
+        <AppContent />
+      </SafeAreaView>
+    </SafeAreaProvider>
+  );
+}

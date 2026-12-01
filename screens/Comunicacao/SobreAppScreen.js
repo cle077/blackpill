@@ -76,31 +76,31 @@ export default function SobreAppScreen({
         <AccordionItem
           icon="phone-portrait-outline"
           titulo="O que é o AlertaMed?"
-          texto="..."
+          texto="O AlertaMed é um aplicativo desenvolvido para facilitar o acesso a informações sobre medicamentos e ajudar no gerenciamento de tratamentos. Nosso objetivo é tornar os cuidados com a saúde mais simples e acessíveis, permitindo que você consulte informações importantes sobre seus medicamentos e organize sua rotina de cuidados."
         />
 
         <AccordionItem
           icon="shield-checkmark-outline"
           titulo="Nosso Compromisso"
-          texto="..."
+          texto="Nosso compromisso é oferecer uma ferramenta prática e acessível para auxiliar você no cuidado com a sua saúde. Buscamos apresentar informações sobre medicamentos de maneira clara e facilitar a organização dos tratamentos, contribuindo para uma rotina mais segura e organizada. O aplicativo é uma ferramenta de apoio e não substitui as orientações de médicos ou outros profissionais de saúde."
         />
 
         <AccordionItem
           icon="heart-outline"
           titulo="Principais Recursos"
-          texto={"..."}
+          texto="O AlertaMed oferece recursos para facilitar o acompanhamento dos seus tratamentos, como consulta rápida de informações sobre medicamentos, cadastro e gerenciamento de tratamentos, organização de medicamentos em um calendário e configuração de lembretes para os horários de cada dose. Tudo isso em um só lugar, para ajudar você a manter sua rotina de cuidados mais organizada."
         />
 
         <AccordionItem
           icon="lock-closed-outline"
           titulo="Privacidade e Segurança"
-          texto="..."
+          texto="A privacidade e a segurança das suas informações são importantes para nós. Os dados cadastrados no aplicativo são utilizados para disponibilizar suas funcionalidades, como o gerenciamento de tratamentos e medicamentos. Recomendamos que você mantenha seus dados de acesso protegidos e não compartilhe sua senha com outras pessoas."
         />
 
         <AccordionItem
           icon="help-circle-outline"
           titulo="Precisa de Ajuda?"
-          texto="..."
+          texto="Se você tiver dúvidas sobre como utilizar o AlertaMed ou encontrar dificuldades durante a navegação, poderá consultar a seção Ajuda e Suporte do aplicativo. Nossa intenção é tornar sua experiência simples e facilitar o acesso aos recursos disponíveis."
         />
 
         <View style={styles.card}>
