@@ -152,7 +152,7 @@ async function obterPermissao() {
   return true;
 }
 
-async function cancelarAgendamentosDoAlertaMed() {
+export async function cancelarAgendamentosDoAlertaMed() {
   const agendadas =
     await Notifications.getAllScheduledNotificationsAsync();
 
@@ -381,6 +381,102 @@ export async function sincronizarNotificacoesTratamentos(
       erro,
     };
   }
+}
+
+/**
+ * Reconstrói os avisos de medicamentos que já tocaram nos últimos dias.
+ * Usa a mesma regra do agendamento (datas do tratamento, dias da semana e
+ * horários), olhando para trás em vez de para a frente. Tratamentos
+ * cancelados ficam de fora. Retorna do mais recente para o mais antigo.
+ */
+export function gerarHistoricoNotificacoes(
+  tratamentos = [],
+  agora = new Date(),
+  dias = 14
+) {
+  const historico = [];
+
+  const hoje = new Date(
+    agora.getFullYear(),
+    agora.getMonth(),
+    agora.getDate()
+  );
+
+  const origemDosTempos = new Date(1970, 0, 1);
+
+  for (const tratamento of tratamentos || []) {
+    if (tratamento?.status === 'cancelado') {
+      continue;
+    }
+
+    const inicio = converterDataLocal(
+      tratamento.data_inicio,
+      origemDosTempos
+    );
+
+    const fim = tratamento.data_fim
+      ? converterDataLocal(tratamento.data_fim, null)
+      : null;
+
+    for (const medicamento of tratamento.medicamentos || []) {
+      if (
+        medicamento.notificar === false ||
+        medicamento.notificar === 0
+      ) {
+        continue;
+      }
+
+      const horarios = Array.isArray(medicamento.horarios)
+        ? medicamento.horarios
+        : [];
+
+      const diasDaSemana = normalizarDias(
+        medicamento.diasSemana
+      );
+
+      for (
+        let deslocamento = 0;
+        deslocamento < dias;
+        deslocamento += 1
+      ) {
+        const dia = new Date(hoje);
+
+        dia.setDate(hoje.getDate() - deslocamento);
+
+        if (dia < inicio || (fim && dia > fim)) {
+          continue;
+        }
+
+        if (!diasDaSemana.includes(chaveDia(dia))) {
+          continue;
+        }
+
+        for (const horario of horarios) {
+          const dataHora = montarDataHora(dia, horario);
+
+          // Só entram avisos que já passaram do horário.
+          if (!dataHora || dataHora > agora) {
+            continue;
+          }
+
+          historico.push({
+            id: [
+              tratamento.id_tratamento,
+              medicamento.id_tratamento_remedio ||
+                medicamento.id,
+              dataHora.getTime(),
+            ].join('-'),
+            dataHora,
+            horario: String(horario).slice(0, 5),
+            nome: medicamento.nome || 'Medicamento',
+            dosagem: medicamento.dosagem || '',
+          });
+        }
+      }
+    }
+  }
+
+  return historico.sort((a, b) => b.dataHora - a.dataHora);
 }
 
 /**

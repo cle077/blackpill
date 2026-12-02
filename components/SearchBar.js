@@ -11,7 +11,7 @@ export default function SearchBar({ value, onChangeText }) {
     <View style={styles.container}>
       <Feather
         name="search"
-        size={20}
+        size={26}
         color={colors.textSecondary}
       />
 
@@ -29,9 +29,9 @@ export default function SearchBar({ value, onChangeText }) {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    height: 48,
+    height: 56,
     backgroundColor: colors.card,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: radius.lg,
     flexDirection: 'row',

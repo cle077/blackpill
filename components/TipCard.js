@@ -12,7 +12,7 @@ export default function TipCard({ text }) {
       <View style={styles.icon}>
         <Feather
           name="info"
-          size={18}
+          size={22}
           color={colors.primary}
         />
       </View>

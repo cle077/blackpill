@@ -19,6 +19,7 @@ import typography from "../../theme/typography";
 import radius from "../../theme/radius";
 
 import api from "../../services/api";
+import { headerStyles } from '../../theme/header';
 
 // ---------- conversões tela <-> API ----------
 
@@ -182,7 +183,7 @@ function Field({
 
           <Ionicons
             name="chevron-forward"
-            size={20}
+            size={26}
             color={colors.textSecondary}
             style={styles.chevron}
           />
@@ -219,7 +220,7 @@ function SexoField({
 
         <Ionicons
           name="chevron-forward"
-          size={20}
+          size={26}
           color={colors.textSecondary}
           style={styles.chevron}
         />
@@ -245,7 +246,7 @@ function SexoField({
             color: value
               ? colors.text
               : colors.placeholder,
-            fontSize: 13,
+            fontSize: 18,
           }}
         >
           {value || "Selecione"}
@@ -257,7 +258,7 @@ function SexoField({
               ? "chevron-up"
               : "chevron-down"
           }
-          size={18}
+          size={22}
           color={colors.textSecondary}
         />
       </TouchableOpacity>
@@ -470,7 +471,7 @@ export default function FichaMedicaScreen({
           >
             <Ionicons
               name="chevron-back"
-              size={28}
+              size={30}
               color={colors.text}
             />
           </TouchableOpacity>
@@ -508,7 +509,7 @@ export default function FichaMedicaScreen({
         >
           <Ionicons
             name="chevron-back"
-            size={28}
+            size={30}
             color={colors.text}
           />
         </TouchableOpacity>
@@ -532,7 +533,7 @@ export default function FichaMedicaScreen({
           <View style={styles.introIcon}>
             <Ionicons
               name="medical-outline"
-              size={25}
+              size={30}
               color={colors.primary}
             />
           </View>
@@ -724,7 +725,7 @@ export default function FichaMedicaScreen({
                   ? "checkmark-circle-outline"
                   : "create-outline"
               }
-              size={20}
+              size={26}
               color={colors.card}
             />
 
@@ -754,39 +755,15 @@ const styles = StyleSheet.create({
   // ---------- CABEÇALHO ----------
 
   header: {
-    minHeight: 75,
-    backgroundColor: colors.authBackground,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    shadowColor: colors.text,
-    shadowOpacity: 0.08,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   botaoVoltar: {
-    position: "absolute",
-    left: spacing.lg,
-    width: 48,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 1,
+    ...headerStyles.back,
   },
 
   headerTitle: {
-    color: colors.text,
-    fontSize: typography.size.xl,
-    lineHeight: typography.size.xl + 8,
-    fontWeight: "800",
-    textAlign: "center",
+    ...headerStyles.title,
   },
 
   // ---------- CARREGAMENTO ----------
@@ -800,7 +777,7 @@ const styles = StyleSheet.create({
 
   loadingText: {
     marginTop: spacing.md,
-    fontSize: typography.size.sm,
+    fontSize: typography.size.md,
     color: colors.textSecondary,
   },
 
@@ -821,14 +798,14 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: spacing.lg,
     marginBottom: spacing.xl,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
   },
 
   introIcon: {
-    width: 50,
-    height: 50,
-    borderRadius: 25,
+    width: 56,
+    height: 56,
+    borderRadius: 14,
     backgroundColor: colors.background,
     alignItems: "center",
     justifyContent: "center",
@@ -840,26 +817,27 @@ const styles = StyleSheet.create({
   },
 
   introTitle: {
-    fontSize: typography.size.md,
+    fontSize: typography.size.lg,
+    lineHeight: 26,
     fontWeight: "700",
     color: colors.text,
     marginBottom: 4,
   },
 
   introText: {
-    fontSize: typography.size.sm,
-    lineHeight: 19,
+    fontSize: typography.size.md,
+    lineHeight: 26,
     color: colors.textSecondary,
   },
 
   // ---------- SEÇÕES ----------
 
   sectionTitle: {
-    fontSize: typography.size.md,
+    fontSize: typography.size.lg,
     fontWeight: "700",
     color: colors.text,
     marginBottom: spacing.sm,
-    marginLeft: 3,
+    marginLeft: 4,
   },
 
   // ---------- CARDS ----------
@@ -870,50 +848,52 @@ const styles = StyleSheet.create({
     paddingHorizontal: spacing.lg,
     marginBottom: spacing.xl,
     overflow: "hidden",
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
+    borderBottomWidth: 0,
   },
 
   // ---------- CAMPOS ----------
 
   field: {
-    minHeight: 60,
-    flexDirection: "row",
-    alignItems: "center",
-    borderBottomWidth: 1,
+    minHeight: 76,
+    justifyContent: "center",
+    paddingVertical: spacing.md + 2,
+    borderBottomWidth: 1.5,
     borderBottomColor: colors.border,
   },
 
   label: {
-    width: 135,
     fontSize: typography.size.sm,
     fontWeight: "600",
-    color: colors.text,
+    color: colors.textSecondary,
+    marginBottom: 6,
   },
 
   value: {
-    flex: 1,
-    paddingRight: 25,
-    textAlign: "right",
-    fontSize: typography.size.sm,
-    color: colors.textSecondary,
+    paddingRight: 36,
+    fontSize: typography.size.lg,
+    lineHeight: 26,
+    fontWeight: "500",
+    color: colors.text,
   },
 
   chevron: {
     position: "absolute",
     right: 0,
+    top: "50%",
+    marginTop: -13,
   },
 
   input: {
-    flex: 1,
-    minHeight: 42,
-    borderWidth: 1,
+    minHeight: 56,
+    borderWidth: 1.5,
     borderColor: colors.border,
-    borderRadius: radius.sm,
-    paddingHorizontal: spacing.sm,
-    fontSize: 14,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+    fontSize: typography.size.lg,
     color: colors.text,
-    textAlign: "right",
+    textAlign: "left",
     backgroundColor: colors.background,
     flexDirection: "row",
     alignItems: "center",
@@ -921,31 +901,32 @@ const styles = StyleSheet.create({
   },
 
   textArea: {
-    minHeight: 82,
-    paddingTop: spacing.sm,
-    paddingBottom: spacing.sm,
+    minHeight: 112,
+    paddingTop: spacing.md,
+    paddingBottom: spacing.md,
     textAlign: "left",
     textAlignVertical: "top",
+    alignItems: "flex-start",
   },
 
   // ---------- DROPDOWN ----------
 
   dropdown: {
     position: "absolute",
-    top: 56,
+    top: 102,
     right: 0,
-    left: 135,
-    borderRadius: radius.sm,
+    left: 0,
+    borderRadius: radius.md,
     backgroundColor: colors.card,
     overflow: "hidden",
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     zIndex: 10,
     elevation: 5,
   },
 
   dropdownItem: {
-    minHeight: 44,
+    minHeight: 56,
     justifyContent: "center",
     paddingVertical: spacing.sm,
     paddingHorizontal: spacing.md,
@@ -954,22 +935,21 @@ const styles = StyleSheet.create({
   },
 
   dropdownItemText: {
-    fontSize: typography.size.sm,
+    fontSize: typography.size.lg,
     color: colors.text,
   },
 
   // ---------- BOTÕES ----------
 
   actions: {
-    flexDirection: "row",
+    flexDirection: "column-reverse",
     gap: spacing.md,
     marginTop: spacing.xs,
   },
 
   cancelButton: {
-    flex: 0.8,
-    minHeight: 50,
-    borderWidth: 1,
+    minHeight: 60,
+    borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.card,
@@ -978,14 +958,13 @@ const styles = StyleSheet.create({
   },
 
   cancelText: {
-    fontSize: typography.size.sm,
-    fontWeight: "600",
+    fontSize: typography.size.lg,
+    fontWeight: "700",
     color: colors.textSecondary,
   },
 
   saveButton: {
-    flex: 1.2,
-    minHeight: 50,
+    minHeight: 60,
     borderRadius: radius.md,
     backgroundColor: colors.primary,
     flexDirection: "row",
@@ -1000,7 +979,7 @@ const styles = StyleSheet.create({
   },
 
   saveText: {
-    fontSize: typography.size.sm,
+    fontSize: typography.size.lg,
     fontWeight: "700",
     color: colors.card,
   },

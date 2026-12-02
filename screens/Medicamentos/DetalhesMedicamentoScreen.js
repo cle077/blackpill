@@ -126,15 +126,17 @@ export default function DetalhesMedicamentoScreen({
     : '';
 
   return (
+    <View style={styles.screen}>
+    <ScreenHeader
+      title="Detalhes do medicamento"
+      onBack={onVoltar}
+    />
+
     <ScrollView
-      style={styles.screen}
+      style={styles.scroll}
       contentContainerStyle={styles.content}
       showsVerticalScrollIndicator={false}
     >
-      <ScreenHeader
-        title="Detalhes do medicamento"
-        onBack={onVoltar}
-      />
 
       <View style={styles.topCard}>
         <MedicationSummary
@@ -201,6 +203,7 @@ export default function DetalhesMedicamentoScreen({
         )}
       </View>
     </ScrollView>
+    </View>
   );
 }
 
@@ -208,6 +211,10 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: colors.background,
+  },
+
+  scroll: {
+    flex: 1,
   },
 
   content: {
@@ -228,9 +235,9 @@ const styles = StyleSheet.create({
   },
 
   noteIconText: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 
   actions: {
@@ -247,13 +254,13 @@ const styles = StyleSheet.create({
 
   estadoTexto: {
     marginTop: spacing.md,
-    fontSize: 16,
+    fontSize: 18,
     color: colors.text,
     textAlign: 'center',
   },
 
   erroTitulo: {
-    fontSize: 20,
+    fontSize: 22,
     fontWeight: '700',
     color: colors.text,
     textAlign: 'center',

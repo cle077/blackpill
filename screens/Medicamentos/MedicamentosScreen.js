@@ -12,6 +12,7 @@ import spacing from '../../theme/spacing';
 import typography from '../../theme/typography';
 
 import EmptyState from '../../components/EmptyState';
+import { headerStyles } from '../../theme/header';
 
 export default function MedicamentosScreen({
   onCriarTratamento,
@@ -60,57 +61,11 @@ const styles = StyleSheet.create({
   /* CABEÇALHO PADRONIZADO */
 
   header: {
-    height: 75,
-
-    backgroundColor:
-      colors.authBackground,
-
-    justifyContent:
-      'center',
-
-    alignItems:
-      'center',
-
-    borderBottomWidth: 1,
-
-    borderBottomColor:
-      colors.border,
-
-    paddingHorizontal:
-      spacing.lg,
-
-    shadowColor:
-      colors.text,
-
-    shadowOpacity:
-      0.08,
-
-    shadowRadius:
-      5,
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   headerTitle: {
-    color:
-      colors.text,
-
-    fontSize:
-      typography.size.xl,
-
-    lineHeight:
-      typography.size.xl + 8,
-
-    fontWeight:
-      '800',
-
-    textAlign:
-      'center',
+    ...headerStyles.title,
   },
 
   /* CONTEÚDO */

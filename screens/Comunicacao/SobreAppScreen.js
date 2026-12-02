@@ -17,6 +17,7 @@ import typography from "../../theme/typography";
 import radius from "../../theme/radius";
 
 import AccordionItem from "../../components/AccordionItem";
+import { headerStyles } from '../../theme/header';
 
 export default function SobreAppScreen({
   onVoltar,
@@ -33,7 +34,7 @@ export default function SobreAppScreen({
         >
           <Ionicons
             name="chevron-back"
-            size={28}
+            size={30}
             color={colors.text}
           />
         </TouchableOpacity>
@@ -75,31 +76,42 @@ export default function SobreAppScreen({
         <AccordionItem
           icon="phone-portrait-outline"
           titulo="O que é o AlertaMed?"
-          texto="..."
+          texto="O ALERTAMED é um aplicativo desenvolvido para auxiliar na organização 
+          e no acompanhamento de medicamentos e tratamentos, facilitando o controle 
+          dos horários e o acesso às informações das bulas."
         />
 
         <AccordionItem
           icon="shield-checkmark-outline"
           titulo="Nosso Compromisso"
-          texto="..."
+          texto="Nosso compromisso é tornar o cuidado com a saúde mais simples,
+           acessível e organizado, ajudando os usuários a acompanharem seus 
+           tratamentos com mais praticidade e segurança."
         />
 
         <AccordionItem
           icon="heart-outline"
           titulo="Principais Recursos"
-          texto={"..."}
+          texto="-Cadastro e consulta de medicamentos,
+-Acesso às informações das bulas.
+-Organização e acompanhamento de tratamentos,
+-Notificações para lembrar os horários dos medicamentos.
+-Calendário para visualizar os compromissos dos tratamentos."
         />
 
         <AccordionItem
           icon="lock-closed-outline"
           titulo="Privacidade e Segurança"
-          texto="..."
+          texto="O ALERTAMED valoriza a privacidade dos usuários e busca proteger 
+          as informações fornecidas durante o uso do aplicativo, utilizando esses
+           dados exclusivamente para apoiar suas funcionalidades."
         />
 
         <AccordionItem
           icon="help-circle-outline"
           titulo="Precisa de Ajuda?"
-          texto="..."
+          texto="Tem dúvidas ou encontrou algum problema? Entre em contato com nossa equipe.
+           Estamos disponíveis para ajudar e melhorar sua experiência com o ALERTAMED."
         />
 
         <View style={styles.card}>
@@ -107,7 +119,7 @@ export default function SobreAppScreen({
             <View style={styles.iconCircle}>
               <Ionicons
                 name="mail-outline"
-                size={20}
+                size={26}
                 color={colors.primary}
               />
             </View>
@@ -123,11 +135,7 @@ export default function SobreAppScreen({
               </Text>
             </View>
 
-            <Ionicons
-              name="chevron-forward"
-              size={18}
-              color={colors.textSecondary}
-            />
+            
           </View>
         </View>
 
@@ -146,37 +154,15 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    minHeight: 75,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-    shadowColor: colors.text,
-    shadowOpacity: 0.08,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   botaoVoltar: {
-    position: "absolute",
-    left: spacing.lg,
-    width: 48,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 1,
+    ...headerStyles.back,
   },
 
   headerTitle: {
-    fontSize: typography.size.xl,
-    lineHeight: typography.size.xl + 8,
-    fontWeight: "800",
-    color: colors.text,
+    ...headerStyles.title,
   },
 
   scroll: {
@@ -198,8 +184,8 @@ const styles = StyleSheet.create({
   },
 
   logoCircle: {
-    width: 44,
-    height: 44,
+    width: 52,
+    height: 52,
     borderRadius: radius.md,
     backgroundColor: colors.card,
     alignItems: "center",
@@ -246,9 +232,9 @@ const styles = StyleSheet.create({
   },
 
   iconCircle: {
-    width: 40,
-    height: 40,
-    borderRadius: 20,
+    width: 48,
+    height: 48,
+    borderRadius: 24,
     backgroundColor: colors.primaryLight,
     alignItems: "center",
     justifyContent: "center",
@@ -258,7 +244,7 @@ const styles = StyleSheet.create({
   titulo: {
     fontSize: typography.size.md,
     fontWeight: "700",
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 
   texto: {

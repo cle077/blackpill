@@ -8,14 +8,14 @@ import {
 import { Ionicons } from "@expo/vector-icons";
 
 import colors from "../theme/colors";
-import spacing from "../theme/spacing";
-import typography from "../theme/typography";
+import { headerStyles } from "../theme/header";
 
 type Props = {
   title: string;
   onBack: () => void;
 };
 
+// Cabeçalho padrão de seção: seta de voltar à esquerda e título centralizado.
 export default function PageHeader({
   title,
   onBack,
@@ -25,11 +25,13 @@ export default function PageHeader({
       <TouchableOpacity
         onPress={onBack}
         activeOpacity={0.7}
-        style={styles.sideButton}
+        style={styles.back}
+        accessibilityRole="button"
+        accessibilityLabel="Voltar"
       >
         <Ionicons
           name="chevron-back"
-          size={26}
+          size={30}
           color={colors.text}
         />
       </TouchableOpacity>
@@ -37,34 +39,20 @@ export default function PageHeader({
       <Text style={styles.title}>
         {title}
       </Text>
-
-      <View style={styles.sideButton} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   header: {
-    flexDirection: "row",
-    alignItems: "center",
-    justifyContent: "space-between",
-    paddingHorizontal: spacing.lg,
-    paddingTop: spacing.xl,
-    paddingBottom: spacing.lg - 2,
+    ...headerStyles.bar,
   },
 
-  sideButton: {
-    width: 26,
-    height: 26,
-    alignItems: "center",
-    justifyContent: "center",
+  back: {
+    ...headerStyles.back,
   },
 
   title: {
-    flex: 1,
-    textAlign: "center",
-    fontSize: typography.size.xl,
-    fontWeight: "700",
-    color: colors.text,
+    ...headerStyles.title,
   },
 });

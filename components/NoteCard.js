@@ -59,7 +59,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: typography.size.sm,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryDark,
     marginBottom: spacing.xs + 1,
   },
 

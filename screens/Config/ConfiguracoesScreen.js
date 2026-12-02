@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 
 import {
   View,
@@ -6,6 +6,9 @@ import {
   TouchableOpacity,
   StyleSheet,
   ScrollView,
+  Linking,
+  Alert,
+  ActivityIndicator,
 } from "react-native";
 
 import { Ionicons } from "@expo/vector-icons";
@@ -14,10 +17,24 @@ import colors from "../../theme/colors";
 import spacing from "../../theme/spacing";
 import typography from "../../theme/typography";
 import radius from "../../theme/radius";
+import { headerStyles } from '../../theme/header';
+import { excluirConta } from '../../services/contaService';
+
+// Som, vibração e permissão dos avisos são controlados pelo próprio celular.
+async function abrirConfiguracoesDoCelular() {
+  try {
+    await Linking.openSettings();
+  } catch (e) {
+    Alert.alert(
+      "Não foi possível abrir",
+      "Abra as configurações do celular, procure por AlertaMed e toque em Notificações."
+    );
+  }
+}
 
 export default function ConfiguracoesScreen({
   onVoltar,
-  onAbrirNotificacoes,
+  onContaExcluida,
   onAbrirPrivacidade,
   onAbrirSobre,
   onAbrirTermos,
@@ -25,6 +42,42 @@ export default function ConfiguracoesScreen({
   onAbrirFaleConosco,
   onAbrirRelatarProblema,
 }) {
+  const [excluindo, setExcluindo] = useState(false);
+
+  function confirmarExclusao() {
+    Alert.alert(
+      "Excluir conta?",
+      "Todos os seus dados, tratamentos e avisos serão apagados para sempre. Essa ação não pode ser desfeita.",
+      [
+        { text: "Cancelar", style: "cancel" },
+        {
+          text: "Excluir",
+          style: "destructive",
+          onPress: excluir,
+        },
+      ]
+    );
+  }
+
+  async function excluir() {
+    setExcluindo(true);
+
+    try {
+      await excluirConta();
+
+      // A tela é fechada pelo App ao sair da conta.
+      onContaExcluida?.();
+    } catch (e) {
+      setExcluindo(false);
+
+      Alert.alert(
+        "Não foi possível excluir",
+        e?.response?.data?.message ||
+          "Verifique sua conexão e tente novamente."
+      );
+    }
+  }
+
   return (
     <View style={styles.container}>
 
@@ -40,7 +93,7 @@ export default function ConfiguracoesScreen({
         >
           <Ionicons
             name="chevron-back"
-            size={28}
+            size={30}
             color={colors.text}
           />
         </TouchableOpacity>
@@ -66,8 +119,8 @@ export default function ConfiguracoesScreen({
           <ItemMenu
             icon="notifications-outline"
             titulo="Notificações"
-            subtitulo="Sons, vibrações e lembretes"
-            onPress={onAbrirNotificacoes}
+            subtitulo="Som, vibração e avisos do celular"
+            onPress={abrirConfiguracoesDoCelular}
           />
         </View>
 
@@ -133,6 +186,39 @@ export default function ConfiguracoesScreen({
 
         </View>
 
+        {/* EXCLUIR CONTA */}
+        <TouchableOpacity
+          style={[
+            styles.botaoExcluir,
+            excluindo && styles.botaoExcluirDesativado,
+          ]}
+          onPress={confirmarExclusao}
+          disabled={excluindo}
+          activeOpacity={0.7}
+          accessibilityRole="button"
+          accessibilityLabel="Excluir minha conta"
+        >
+          {excluindo ? (
+            <ActivityIndicator color={colors.danger} />
+          ) : (
+            <>
+              <Ionicons
+                name="trash-outline"
+                size={26}
+                color={colors.danger}
+              />
+
+              <Text style={styles.botaoExcluirTexto}>
+                Excluir minha conta
+              </Text>
+            </>
+          )}
+        </TouchableOpacity>
+
+        <Text style={styles.avisoExcluir}>
+          Apaga seus dados e tratamentos para sempre.
+        </Text>
+
       </ScrollView>
 
     </View>
@@ -161,7 +247,7 @@ function ItemMenu({
       <View style={styles.itemIconCircle}>
         <Ionicons
           name={icon}
-          size={22}
+          size={26}
           color={colors.primary}
         />
       </View>
@@ -185,7 +271,7 @@ function ItemMenu({
       {onPress && (
         <Ionicons
           name="chevron-forward"
-          size={22}
+          size={26}
           color={colors.textSecondary}
         />
       )}
@@ -206,6 +292,38 @@ function Divisor() {
 
 const styles = StyleSheet.create({
 
+  botaoExcluir: {
+    minHeight: 60,
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "center",
+    gap: spacing.sm,
+    marginTop: spacing["3xl"],
+    backgroundColor: colors.card,
+    borderWidth: 1.5,
+    borderColor: colors.danger,
+    borderRadius: radius.md,
+    paddingHorizontal: spacing.md,
+  },
+
+  botaoExcluirDesativado: {
+    opacity: 0.6,
+  },
+
+  botaoExcluirTexto: {
+    fontSize: typography.size.lg,
+    fontWeight: "700",
+    color: colors.danger,
+  },
+
+  avisoExcluir: {
+    fontSize: typography.size.sm,
+    lineHeight: typography.size.sm + 6,
+    color: colors.textSecondary,
+    textAlign: "center",
+    marginTop: spacing.sm,
+  },
+
   container: {
     flex: 1,
     backgroundColor: colors.authBackground,
@@ -214,43 +332,15 @@ const styles = StyleSheet.create({
   /* HEADER IGUAL AO DA AGENDA */
 
   header: {
-    minHeight: 75,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-
-    shadowColor: colors.text,
-    shadowOpacity: 0.08,
-    shadowRadius: 5,
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   botaoVoltar: {
-    position: "absolute",
-    left: spacing.lg,
-
-    width: 48,
-    height: 48,
-
-    justifyContent: "center",
-    alignItems: "center",
-
-    zIndex: 1,
+    ...headerStyles.back,
   },
 
   headerTitle: {
-    fontSize: typography.size.xl,
-    lineHeight: typography.size.xl + 8,
-    fontWeight: "800",
-    color: colors.text,
+    ...headerStyles.title,
   },
 
   scroll: {
@@ -283,7 +373,7 @@ const styles = StyleSheet.create({
   },
 
   item: {
-    minHeight: 72,
+    minHeight: 80,
 
     flexDirection: "row",
     alignItems: "center",
@@ -292,10 +382,10 @@ const styles = StyleSheet.create({
   },
 
   itemIconCircle: {
-    width: 44,
-    height: 44,
+    width: 52,
+    height: 52,
 
-    borderRadius: 22,
+    borderRadius: 26,
 
     backgroundColor: colors.primaryLight,
 

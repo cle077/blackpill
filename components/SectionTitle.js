@@ -76,6 +76,6 @@ const styles = StyleSheet.create({
   seeAllLabel: {
     fontSize: typography.size.sm,
     fontWeight: '700',
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 });

@@ -3,7 +3,6 @@ import React, { useState } from "react";
 import {
   View,
   Text,
-  TextInput,
   TouchableOpacity,
   StyleSheet,
   ScrollView,
@@ -18,6 +17,7 @@ import spacing from "../../theme/spacing";
 import typography from "../../theme/typography";
 
 import radius from "../../theme/radius";
+import { headerStyles } from '../../theme/header';
 
 const FAQ_TRATAMENTOS = [
   {
@@ -55,7 +55,7 @@ const FAQ_CONTA = [
   {
     pergunta: "Como excluir minha conta?",
     resposta:
-      'Acesse Configurações, depois Privacidade, e toque em "Excluir conta".',
+      'Acesse Configurações e, no final da tela, toque em "Excluir conta".',
   },
 ];
 
@@ -75,7 +75,7 @@ function PerguntaItem({ item }) {
 
         <Ionicons
           name={aberta ? "chevron-up" : "chevron-down"}
-          size={18}
+          size={22}
           color={
             aberta
               ? colors.primary
@@ -97,8 +97,6 @@ export default function PerguntasFrequentesScreen({
   onVoltar,
   onAbrirRelatarProblema,
 }) {
-  const [busca, setBusca] = useState("");
-
   return (
     <View style={styles.container}>
 
@@ -114,7 +112,7 @@ export default function PerguntasFrequentesScreen({
         >
           <Ionicons
             name="chevron-back"
-            size={28}
+            size={30}
             color={colors.text}
           />
         </TouchableOpacity>
@@ -129,24 +127,6 @@ export default function PerguntasFrequentesScreen({
         contentContainerStyle={styles.content}
         showsVerticalScrollIndicator={false}
       >
-
-        {/* BUSCA */}
-
-        <View style={styles.buscaBox}>
-          <Ionicons
-            name="search-outline"
-            size={20}
-            color={colors.placeholder}
-          />
-
-          <TextInput
-            style={styles.buscaInput}
-            placeholder="Buscar uma dúvida"
-            placeholderTextColor={colors.placeholder}
-            value={busca}
-            onChangeText={setBusca}
-          />
-        </View>
 
         {/* LEMBRETES */}
 
@@ -184,7 +164,7 @@ export default function PerguntasFrequentesScreen({
           <View style={styles.iconCircle}>
             <Ionicons
               name="chatbubble-ellipses-outline"
-              size={22}
+              size={26}
               color={colors.primary}
             />
           </View>
@@ -201,7 +181,7 @@ export default function PerguntasFrequentesScreen({
 
           <Ionicons
             name="chevron-forward"
-            size={22}
+            size={26}
             color={colors.textSecondary}
           />
         </TouchableOpacity>
@@ -224,56 +204,15 @@ const styles = StyleSheet.create({
   /* HEADER PADRÃO DO APLICATIVO */
 
   header: {
-    minHeight: 75,
-
-    justifyContent: "center",
-
-    alignItems: "center",
-
-    paddingHorizontal: spacing.lg,
-
-    borderBottomWidth: 1,
-
-    borderBottomColor: colors.border,
-
-    shadowColor: colors.text,
-
-    shadowOpacity: 0.08,
-
-    shadowRadius: 5,
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   botaoVoltar: {
-    position: "absolute",
-
-    left: spacing.lg,
-
-    width: 48,
-
-    height: 48,
-
-    justifyContent: "center",
-
-    alignItems: "center",
-
-    zIndex: 1,
+    ...headerStyles.back,
   },
 
   headerTitle: {
-    fontSize: typography.size.xl,
-
-    lineHeight: typography.size.xl + 8,
-
-    fontWeight: "800",
-
-    color: colors.text,
+    ...headerStyles.title,
   },
 
   /* SCROLL */
@@ -290,33 +229,8 @@ const styles = StyleSheet.create({
     paddingBottom: spacing["3xl"],
   },
 
-  /* BUSCA */
 
-  buscaBox: {
-    height: 52,
 
-    flexDirection: "row",
-
-    alignItems: "center",
-
-    backgroundColor: colors.card,
-
-    borderRadius: radius.md,
-
-    paddingHorizontal: spacing.md,
-
-    marginBottom: spacing.lg,
-  },
-
-  buscaInput: {
-    flex: 1,
-
-    marginLeft: spacing.sm,
-
-    fontSize: typography.size.sm,
-
-    color: colors.text,
-  },
 
   /* SEÇÕES */
 
@@ -397,11 +311,11 @@ const styles = StyleSheet.create({
   },
 
   iconCircle: {
-    width: 44,
+    width: 52,
 
-    height: 44,
+    height: 52,
 
-    borderRadius: 22,
+    borderRadius: 26,
 
     backgroundColor: colors.primaryLight,
 
@@ -423,7 +337,7 @@ const styles = StyleSheet.create({
 
     fontWeight: "700",
 
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 
   suporteTexto: {

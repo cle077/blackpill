@@ -20,6 +20,7 @@ import colors from "../../theme/colors";
 import spacing from "../../theme/spacing";
 import typography from "../../theme/typography";
 import radius from "../../theme/radius";
+import { headerStyles } from '../../theme/header';
 
 const GREEN = colors.reminder;
 const TEXT = colors.reminderText;
@@ -114,7 +115,7 @@ export default function ConfigurarHorarios({ medicamento, onVoltar, onSalvar }) 
 
       <View style={styles.header}>
         <TouchableOpacity style={styles.botaoVoltar} onPress={onVoltar} activeOpacity={0.7}>
-          <Ionicons name="chevron-back" size={28} color={colors.text} />
+          <Ionicons name="chevron-back" size={30} color={colors.text} />
         </TouchableOpacity>
         <Text style={styles.tituloHeader}>Horários e dias</Text>
       </View>
@@ -132,11 +133,11 @@ export default function ConfigurarHorarios({ medicamento, onVoltar, onSalvar }) 
         <Text style={styles.label}>Quantidade por dose</Text>
         <View style={styles.quantidadeLinha}>
           <TouchableOpacity style={styles.botaoQtd} onPress={() => alterarQuantidade(-0.5)}>
-            <Minus size={22} color={GREEN} />
+            <Minus size={26} color={GREEN} />
           </TouchableOpacity>
           <Text style={styles.quantidadeTexto}>{String(quantidade).replace(".", ",")}</Text>
           <TouchableOpacity style={styles.botaoQtd} onPress={() => alterarQuantidade(0.5)}>
-            <Plus size={22} color={GREEN} />
+            <Plus size={26} color={GREEN} />
           </TouchableOpacity>
         </View>
 
@@ -149,10 +150,10 @@ export default function ConfigurarHorarios({ medicamento, onVoltar, onSalvar }) 
 
         {horarios.map((h) => (
           <View key={h} style={styles.cardHorario}>
-            <Clock size={22} color={colors.reminderDark} />
+            <Clock size={26} color={colors.reminderDark} />
             <Text style={styles.textoHorario}>{h}</Text>
             <TouchableOpacity onPress={() => removerHorario(h)} hitSlop={10}>
-              <X size={22} color={colors.textSecondary} />
+              <X size={26} color={colors.textSecondary} />
             </TouchableOpacity>
           </View>
         ))}
@@ -162,7 +163,7 @@ export default function ConfigurarHorarios({ medicamento, onVoltar, onSalvar }) 
           onPress={() => setPickerAberto(true)}
           activeOpacity={0.8}
         >
-          <Plus size={22} color={GREEN} />
+          <Plus size={26} color={GREEN} />
           <Text style={styles.textoAdicionar}>Adicionar horário</Text>
         </TouchableOpacity>
 
@@ -276,28 +277,13 @@ const styles = StyleSheet.create({
   safeArea: { flex: 1, backgroundColor: colors.card },
 
   header: {
-    minHeight: 75,
-    backgroundColor: colors.authBackground,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
+    ...headerStyles.bar,
   },
   botaoVoltar: {
-    position: "absolute",
-    left: spacing.lg,
-    width: 48,
-    height: 48,
-    justifyContent: "center",
-    alignItems: "center",
-    zIndex: 1,
+    ...headerStyles.back,
   },
   tituloHeader: {
-    fontSize: typography.size.xl,
-    lineHeight: typography.size.xl + 8,
-    fontWeight: "800",
-    color: colors.text,
+    ...headerStyles.title,
   },
 
   scroll: { flex: 1 },
@@ -329,15 +315,15 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     gap: spacing.xl,
     minHeight: 62,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: radius.md,
   },
   botaoQtd: {
-    width: 44,
-    height: 44,
-    borderRadius: 22,
-    borderWidth: 1,
+    width: 52,
+    height: 52,
+    borderRadius: 26,
+    borderWidth: 1.5,
     borderColor: GREEN,
     alignItems: "center",
     justifyContent: "center",
@@ -359,7 +345,7 @@ const styles = StyleSheet.create({
     gap: spacing.sm,
     paddingHorizontal: spacing.md,
     marginBottom: spacing.sm,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.card,
@@ -372,12 +358,12 @@ const styles = StyleSheet.create({
   },
 
   botaoAdicionar: {
-    minHeight: 52,
+    minHeight: 56,
     flexDirection: "row",
     alignItems: "center",
     justifyContent: "center",
     gap: spacing.sm,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: GREEN,
     borderRadius: radius.md,
   },
@@ -385,17 +371,17 @@ const styles = StyleSheet.create({
 
   diasContainer: {
     padding: spacing.md,
-    borderWidth: 1,
+    borderWidth: 1.5,
     borderColor: colors.border,
     borderRadius: radius.md,
     backgroundColor: colors.primaryLight,
   },
   diasLinha: { flexDirection: "row", justifyContent: "space-between" },
   dia: {
-    width: 42,
-    height: 42,
-    borderRadius: 21,
-    borderWidth: 1,
+    width: 50,
+    height: 50,
+    borderRadius: 14,
+    borderWidth: 1.5,
     borderColor: colors.border,
     justifyContent: "center",
     alignItems: "center",
@@ -448,7 +434,7 @@ const styles = StyleSheet.create({
     padding: spacing.lg,
   },
   botaoModalConfirmar: {
-    minHeight: 50,
+    minHeight: 56,
     backgroundColor: GREEN,
     borderRadius: radius.md,
     justifyContent: "center",

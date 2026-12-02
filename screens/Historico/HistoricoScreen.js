@@ -19,6 +19,7 @@ import colors from "../../theme/colors";
 import radius from "../../theme/radius";
 import spacing from "../../theme/spacing";
 import typography from "../../theme/typography";
+import { headerStyles } from '../../theme/header';
 
 const TABS = [
   "Em andamento",
@@ -104,7 +105,7 @@ export default function HistoricoScreen({ onVoltar }) {
         >
           <Ionicons
             name="chevron-back"
-            size={28}
+            size={30}
             color={colors.text}
           />
         </TouchableOpacity>
@@ -208,7 +209,7 @@ export default function HistoricoScreen({ onVoltar }) {
                   <View style={styles.pillCircle}>
                     <Ionicons
                       name="medkit-outline"
-                      size={20}
+                      size={26}
                       color={colors.primary}
                     />
                   </View>
@@ -271,45 +272,15 @@ const styles = StyleSheet.create({
   },
 
   header: {
-    minHeight: 75,
-    justifyContent: "center",
-    alignItems: "center",
-    paddingHorizontal: spacing.lg,
-
-    borderBottomWidth: 1,
-    borderBottomColor: colors.border,
-
-    shadowColor: colors.text,
-    shadowOpacity: 0.08,
-    shadowRadius: 5,
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    elevation: 2,
+    ...headerStyles.bar,
   },
 
   headerTitle: {
-    fontSize: typography.size.xl,
-    lineHeight: typography.size.xl + 8,
-    fontWeight: "800",
-    color: colors.text,
-    textAlign: "center",
+    ...headerStyles.title,
   },
 
   backButton: {
-    position: "absolute",
-    left: spacing.lg,
-
-    width: 48,
-    height: 48,
-
-    justifyContent: "center",
-    alignItems: "center",
-
-    zIndex: 1,
+    ...headerStyles.back,
   },
 
   /* CONTEÚDO — MESMO PADRÃO DA AGENDA */
@@ -328,24 +299,13 @@ const styles = StyleSheet.create({
 
     backgroundColor: colors.background,
 
-    borderRadius: radius.md,
-
-    shadowColor: colors.text,
-    shadowOpacity: 0.08,
-    shadowRadius: 4,
-
-    shadowOffset: {
-      width: 0,
-      height: 2,
-    },
-
-    elevation: 2,
+    borderRadius: radius.md,
   },
 
   tab: {
     flex: 1,
 
-    minHeight: 44,
+    minHeight: 52,
 
     justifyContent: "center",
     alignItems: "center",
@@ -430,7 +390,7 @@ const styles = StyleSheet.create({
 
   /* CARDS DO HISTÓRICO */
   historyCard: {
-    minHeight: 72,
+    minHeight: 80,
 
     marginTop: spacing.lg,
 
@@ -450,8 +410,8 @@ const styles = StyleSheet.create({
   },
 
   pillCircle: {
-    width: 48,
-    height: 48,
+    width: 56,
+    height: 56,
 
     borderRadius: radius["2xl"],
 
@@ -502,7 +462,7 @@ const styles = StyleSheet.create({
 
     fontWeight: "700",
 
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 
     loading: {
@@ -511,7 +471,7 @@ const styles = StyleSheet.create({
 
   retryButton: {
     marginTop: spacing.lg,
-    minHeight: 46,
+    minHeight: 52,
     paddingHorizontal: spacing.xl,
     borderRadius: radius.md,
     backgroundColor: colors.primary,

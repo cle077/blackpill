@@ -59,7 +59,7 @@ import {
   atualizarTratamento,
   deletarTratamento,
 } from "./services/tratamentoService";
-import { sincronizarNotificacoesTratamentos } from "./services/notificationService";
+import { sincronizarNotificacoesTratamentos, cancelarAgendamentosDoAlertaMed } from "./services/notificationService";
 
 const TODOS_OS_DIAS = ["seg", "ter", "qua", "qui", "sex", "sab", "dom"];
 
@@ -166,6 +166,22 @@ export default function App() {
 
     return () => assinatura.remove();
   }, []);
+
+  // Depois que a conta é excluída: cancela os avisos do aparelho e volta ao início.
+  async function handleContaExcluida() {
+    try {
+      await cancelarAgendamentosDoAlertaMed();
+    } catch (e) {
+      console.log("Erro ao cancelar avisos:", e?.message);
+    }
+
+    delete api.defaults.headers.common["Authorization"];
+    setTratamentos([]);
+    setTelaConfiguracoes(false);
+    setAbaAtual("inicio");
+    setTelaLogin(true);
+    setOnboardingFinalizado(false);
+  }
 
   // Criar
   function abrirCriarTratamento() {
@@ -468,15 +484,11 @@ export default function App() {
   if (telaConfiguracoes) {
     return (
       <ConfiguracoesScreen
+        onContaExcluida={handleContaExcluida}
         onVoltar={() => {
           setTelaConfiguracoes(false);
           setTelaNotificacoes(false);
           setAbaAtual("inicio");
-        }}
-        onAbrirNotificacoes={() => {
-          setTelaConfiguracoes(false);
-          setOrigemNotificacoes("config");
-          setTelaNotificacoes(true);
         }}
         onAbrirPrivacidade={() => {
           setTelaConfiguracoes(false);
@@ -817,7 +829,7 @@ const styles = StyleSheet.create({
     left: "7%",
     right: "7%",
     bottom: height * 0.145,
-    height: 52,
+    height: 56,
     backgroundColor: colors.onboardingPrimary,
     borderRadius: radius.sm + 1,
     justifyContent: "center",
@@ -838,7 +850,7 @@ const styles = StyleSheet.create({
   },
 
   textoPular: {
-    color: colors.onboardingLink,
+    color: colors.primaryDark,
     fontSize: typography.size.sm + 1,
     fontWeight: "bold",
   },
@@ -862,13 +874,13 @@ const styles = StyleSheet.create({
   placeholderText: {
     fontSize: typography.size.xl + 1,
     fontWeight: "700",
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 
   voltarText: {
     marginTop: spacing.xl,
     fontSize: typography.size.md,
     fontWeight: "600",
-    color: colors.primary,
+    color: colors.primaryDark,
   },
 });

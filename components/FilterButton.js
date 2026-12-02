@@ -13,7 +13,7 @@ export default function FilterButton({ onPress }) {
     >
       <Feather
         name="sliders"
-        size={20}
+        size={26}
         color={colors.primary}
       />
     </TouchableOpacity>
@@ -22,8 +22,8 @@ export default function FilterButton({ onPress }) {
 
 const styles = StyleSheet.create({
   button: {
-    width: 48,
-    height: 48,
+    width: 56,
+    height: 56,
     borderRadius: radius.lg,
     backgroundColor: colors.primaryLight,
     alignItems: 'center',

@@ -81,7 +81,7 @@ export default function BottomNavBar({
             >
               <Ionicons
                 name={active ? tab.activeIcon : tab.icon}
-                size={25}
+                size={30}
                 color={
                   active
                     ? colors.primary
@@ -108,7 +108,7 @@ export default function BottomNavBar({
 
 const styles = StyleSheet.create({
   container: {
-    minHeight: 82,
+    minHeight: 92,
     backgroundColor: colors.card,
     borderTopWidth: 1,
     borderTopColor: colors.border,
@@ -117,21 +117,12 @@ const styles = StyleSheet.create({
     justifyContent: 'space-around',
     paddingHorizontal: spacing.xs,
     paddingTop: spacing.xs,
-    paddingBottom: spacing.sm,
-
-    shadowColor: colors.text,
-    shadowOpacity: 0.08,
-    shadowRadius: 8,
-    shadowOffset: {
-      width: 0,
-      height: -2,
-    },
-    elevation: 8,
+    paddingBottom: spacing.sm,
   },
 
   tab: {
     flex: 1,
-    minHeight: 64,
+    minHeight: 76,
     alignItems: 'center',
     justifyContent: 'center',
     paddingHorizontal: spacing.xs,
@@ -139,11 +130,11 @@ const styles = StyleSheet.create({
   },
 
   iconContainer: {
-    width: 42,
-    height: 32,
+    width: 60,
+    height: 40,
     alignItems: 'center',
     justifyContent: 'center',
-    borderRadius: 16,
+    borderRadius: 14,
     marginBottom: spacing.xs,
   },
 
@@ -160,7 +151,7 @@ const styles = StyleSheet.create({
   },
 
   labelActive: {
-    color: colors.primary,
+    color: colors.primaryDark,
     fontWeight: '700',
   },
 });
