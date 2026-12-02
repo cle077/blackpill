@@ -40,7 +40,6 @@ export default function ConfiguracoesScreen({
   onAbrirTermos,
   onAbrirPerguntas,
   onAbrirFaleConosco,
-  onAbrirRelatarProblema,
 }) {
   const [excluindo, setExcluindo] = useState(false);
 
@@ -174,14 +173,6 @@ export default function ConfiguracoesScreen({
             icon="chatbubble-ellipses-outline"
             titulo="Fale conosco"
             onPress={onAbrirFaleConosco}
-          />
-
-          <Divisor />
-
-          <ItemMenu
-            icon="bug-outline"
-            titulo="Relatar problema"
-            onPress={onAbrirRelatarProblema}
           />
 
         </View>

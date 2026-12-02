@@ -38,7 +38,6 @@ import SobreAppScreen from "./screens/Comunicacao/SobreAppScreen";
 import TermosDeUsoScreen from "./screens/Termos/TermosDeUsoScreen";
 import PerguntasFrequentesScreen from "./screens/Comunicacao/PerguntasFrequentesScreen";
 import FaleConoscoScreen from "./screens/Comunicacao/FaleConoscoScreen";
-import RelatarProblemaScreen from "./screens/Comunicacao/RelatarProblemaScreen";
 
 import {
   View,
@@ -109,15 +108,11 @@ function AppContent() {
   const [telaTermos, setTelaTermos] = useState(false);
   const [telaPerguntas, setTelaPerguntas] = useState(false);
   const [telaFaleConosco, setTelaFaleConosco] = useState(false);
-  const [telaRelatarProblema, setTelaRelatarProblema] =
-    useState(false);
 
   const [origemTermos, setOrigemTermos] = useState("config");
   const [origemPrivacidade, setOrigemPrivacidade] = useState("config");
   const [origemPerguntas, setOrigemPerguntas] = useState("config");
   const [origemFaleConosco, setOrigemFaleConosco] =
-    useState("config");
-  const [origemRelatarProblema, setOrigemRelatarProblema] =
     useState("config");
 
   const [telaFichaMedica, setTelaFichaMedica] = useState(false);
@@ -433,11 +428,6 @@ function AppContent() {
             setAbaAtual("perfil");
           }
         }}
-        onAbrirRelatarProblema={() => {
-          setTelaPerguntas(false);
-          setOrigemRelatarProblema("perguntas");
-          setTelaRelatarProblema(true);
-        }}
       />
     );
   }
@@ -454,29 +444,6 @@ function AppContent() {
           }
 
           if (origemFaleConosco === "perfil") {
-            setAbaAtual("perfil");
-          }
-        }}
-      />
-    );
-  }
-
-  // Relatar problema
-  if (telaRelatarProblema) {
-    return (
-      <RelatarProblemaScreen
-        onVoltar={() => {
-          setTelaRelatarProblema(false);
-
-          if (origemRelatarProblema === "config") {
-            setTelaConfiguracoes(true);
-          }
-
-          if (origemRelatarProblema === "perguntas") {
-            setTelaPerguntas(true);
-          }
-
-          if (origemRelatarProblema === "perfil") {
             setAbaAtual("perfil");
           }
         }}
@@ -518,11 +485,6 @@ function AppContent() {
           setTelaConfiguracoes(false);
           setOrigemFaleConosco("config");
           setTelaFaleConosco(true);
-        }}
-        onAbrirRelatarProblema={() => {
-          setTelaConfiguracoes(false);
-          setOrigemRelatarProblema("config");
-          setTelaRelatarProblema(true);
         }}
       />
     );

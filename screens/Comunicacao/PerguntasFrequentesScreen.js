@@ -95,7 +95,6 @@ function PerguntaItem({ item }) {
 
 export default function PerguntasFrequentesScreen({
   onVoltar,
-  onAbrirRelatarProblema,
 }) {
   return (
     <View style={styles.container}>
@@ -153,38 +152,6 @@ export default function PerguntasFrequentesScreen({
             item={item}
           />
         ))}
-
-        {/* SUPORTE */}
-
-        <TouchableOpacity
-          style={styles.suporteCard}
-          onPress={onAbrirRelatarProblema}
-          activeOpacity={0.7}
-        >
-          <View style={styles.iconCircle}>
-            <Ionicons
-              name="chatbubble-ellipses-outline"
-              size={26}
-              color={colors.primary}
-            />
-          </View>
-
-          <View style={styles.flex}>
-            <Text style={styles.suporteTitulo}>
-              Não encontrou sua dúvida?
-            </Text>
-
-            <Text style={styles.suporteTexto}>
-              Fale diretamente com a equipe de suporte
-            </Text>
-          </View>
-
-          <Ionicons
-            name="chevron-forward"
-            size={26}
-            color={colors.textSecondary}
-          />
-        </TouchableOpacity>
 
       </ScrollView>
 
@@ -292,60 +259,6 @@ const styles = StyleSheet.create({
     color: colors.textSecondary,
 
     marginTop: spacing.md,
-  },
-
-  /* SUPORTE */
-
-  suporteCard: {
-    flexDirection: "row",
-
-    alignItems: "center",
-
-    backgroundColor: colors.card,
-
-    borderRadius: radius.lg,
-
-    padding: spacing.md,
-
-    marginTop: spacing.sm,
-  },
-
-  iconCircle: {
-    width: 52,
-
-    height: 52,
-
-    borderRadius: 26,
-
-    backgroundColor: colors.primaryLight,
-
-    alignItems: "center",
-
-    justifyContent: "center",
-
-    marginRight: spacing.md,
-  },
-
-  flex: {
-    flex: 1,
-  },
-
-  suporteTitulo: {
-    fontSize: typography.size.md,
-
-    lineHeight: typography.size.md + 6,
-
-    fontWeight: "700",
-
-    color: colors.primaryDark,
-  },
-
-  suporteTexto: {
-    fontSize: typography.size.sm,
-
-    color: colors.textSecondary,
-
-    marginTop: spacing.xs,
   },
 
 });
