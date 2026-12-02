@@ -6,6 +6,7 @@ import {
   TouchableOpacity,
   ActivityIndicator,
   FlatList,
+  Alert,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import { Calendar, LocaleConfig } from 'react-native-calendars';
@@ -19,6 +20,7 @@ import {
   buscarAgenda,
   buscarResumoCalendario,
   listarTratamentos,
+  atualizarStatusDose,
   dosesPrevistasDoDia,
   mesclarAgenda,
 } from '../../services/tratamentoService';
@@ -50,6 +52,11 @@ const dataLocalISO = (date) => {
 };
 
 const obterHoje = () => dataLocalISO(new Date());
+
+const horaAgora = () => {
+  const agora = new Date();
+  return `${String(agora.getHours()).padStart(2, '0')}:${String(agora.getMinutes()).padStart(2, '0')}`;
+};
 
 const primeiroDiaMes = (dateString) => `${dateString.slice(0, 7)}-01`;
 
@@ -103,6 +110,7 @@ export default function CalendarScreen({ onVoltar }) {
   const [carregandoAgenda, setCarregandoAgenda] = useState(true);
   const [erroResumo, setErroResumo] = useState('');
   const [erroAgenda, setErroAgenda] = useState('');
+  const [salvandoDose, setSalvandoDose] = useState(null);
 
   const dataFormatada = useMemo(
     () => formatarData(dataSelecionada),
@@ -173,6 +181,46 @@ export default function CalendarScreen({ onVoltar }) {
     carregarAgenda(dataSelecionada);
   }, [carregarAgenda, dataSelecionada]);
 
+    // novoStatus: 'tomada' | 'pulada' | 'pendente' (valores aceitos pelo backend)
+  const marcarDose = useCallback(
+    async (item, novoStatus) => {
+      if (!item.id_dose || salvandoDose) return;
+
+      setSalvandoDose(item.id_dose);
+      try {
+        await atualizarStatusDose(item.id_dose, novoStatus);
+
+        let statusTela = 'pendente';
+        if (novoStatus === 'tomada') statusTela = 'tomado';
+        else if (novoStatus === 'pulada') statusTela = 'pulado';
+        else if (
+          dataSelecionada < hoje ||
+          (dataSelecionada === hoje && item.horario < horaAgora())
+        ) {
+          statusTela = 'atrasado';
+        }
+
+        setAgenda((lista) =>
+          lista.map((d) =>
+            d.id_dose === item.id_dose ? { ...d, status: statusTela } : d
+          )
+        );
+
+        // Atualiza a bolinha do dia (verde/laranja) no calendário
+        carregarResumo(mesVisivel);
+      } catch (error) {
+        Alert.alert(
+          'Não foi possível atualizar',
+          error?.response?.data?.message ||
+            'Verifique a conexão e tente novamente.'
+        );
+      } finally {
+        setSalvandoDose(null);
+      }
+    },
+    [salvandoDose, dataSelecionada, hoje, mesVisivel, carregarResumo]
+  );
+
   const agendaExibida = useMemo(
     () => mesclarAgenda(agenda, dosesPrevistasDoDia(tratamentos, dataSelecionada)),
     [agenda, tratamentos, dataSelecionada]
@@ -241,32 +289,79 @@ export default function CalendarScreen({ onVoltar }) {
   }, [resumo, tratamentos, mesVisivel, dataSelecionada]);
 
 
-  const renderTratamento = ({ item }) => (
-    <View style={styles.tratamentoItem}>
-      <View style={styles.tratamentoIcone}>
-        <Ionicons name="medical" size={22} color={colors.primary} />
-      </View>
-      <View style={styles.tratamentoInfo}>
-        <Text style={styles.tratamentoNome}>
-          {item.nome_remedio || item.nome_tratamento || 'Medicamento'}
-        </Text>
-        {!!item.nome_tratamento && item.nome_remedio && (
-          <Text style={styles.nomeTratamento}>{item.nome_tratamento}</Text>
+  const renderTratamento = ({ item }) => {
+    const podeMarcar = Boolean(item.id_dose) && dataSelecionada <= hoje;
+    const ocupado = salvandoDose === item.id_dose;
+    const finalizada = item.status === 'tomado' || item.status === 'pulado';
+
+    return (
+      <View style={styles.tratamentoItem}>
+        <View style={styles.tratamentoLinha}>
+          <View style={styles.tratamentoIcone}>
+            <Ionicons name="medical" size={22} color={colors.primary} />
+          </View>
+
+          <View style={styles.tratamentoInfo}>
+            <Text style={styles.tratamentoNome}>
+              {item.nome_remedio || item.nome_tratamento || 'Medicamento'}
+            </Text>
+            {!!item.nome_tratamento && item.nome_remedio && (
+              <Text style={styles.nomeTratamento}>{item.nome_tratamento}</Text>
+            )}
+            <Text style={styles.tratamentoDetalhe}>
+              {item.horario || '--:--'}
+              {item.dose ? `  •  ${item.dose}` : ''}
+              {item.quantidade ? `  •  Quantidade: ${item.quantidade}` : ''}
+            </Text>
+          </View>
+
+          <View style={styles.statusContainer}>
+            <View style={[styles.statusPonto, { backgroundColor: corStatus(item.status) }]} />
+            <Text style={[styles.statusTexto, { color: corStatus(item.status) }]}>
+              {textoStatus(item.status)}
+            </Text>
+          </View>
+        </View>
+
+        {podeMarcar && (
+          <View style={styles.acoesDose}>
+            {finalizada ? (
+              <TouchableOpacity
+                onPress={() => marcarDose(item, 'pendente')}
+                disabled={ocupado}
+                activeOpacity={0.7}
+              >
+                <Text style={[styles.desfazerTexto, ocupado && styles.botaoDesabilitado]}>
+                  Desfazer
+                </Text>
+              </TouchableOpacity>
+            ) : (
+              <>
+                <TouchableOpacity
+                  style={[styles.botaoTomei, ocupado && styles.botaoDesabilitado]}
+                  onPress={() => marcarDose(item, 'tomada')}
+                  disabled={ocupado}
+                  activeOpacity={0.8}
+                >
+                  <Ionicons name="checkmark" size={18} color="#FFFFFF" />
+                  <Text style={styles.botaoTomeiTexto}>Tomei</Text>
+                </TouchableOpacity>
+
+                <TouchableOpacity
+                  style={[styles.botaoNaoTomei, ocupado && styles.botaoDesabilitado]}
+                  onPress={() => marcarDose(item, 'pulada')}
+                  disabled={ocupado}
+                  activeOpacity={0.8}
+                >
+                  <Text style={styles.botaoNaoTomeiTexto}>Não tomei</Text>
+                </TouchableOpacity>
+              </>
+            )}
+          </View>
         )}
-        <Text style={styles.tratamentoDetalhe}>
-          {item.horario || '--:--'}
-          {item.dose ? `  •  ${item.dose}` : ''}
-          {item.quantidade ? `  •  Quantidade: ${item.quantidade}` : ''}
-        </Text>
       </View>
-      <View style={styles.statusContainer}>
-        <View style={[styles.statusPonto, { backgroundColor: corStatus(item.status) }]} />
-        <Text style={[styles.statusTexto, { color: corStatus(item.status) }]}>
-          {textoStatus(item.status)}
-        </Text>
-      </View>
-    </View>
-  );
+    );
+  };
 
   return (
     <SafeAreaView style={styles.container} edges={['top']}>
@@ -348,7 +443,7 @@ export default function CalendarScreen({ onVoltar }) {
               data={agendaExibida}
               keyExtractor={(item, index) => String(item.id_dose ?? `${item.id_tratamento}-${item.horario}-${index}`)}
               renderItem={renderTratamento}
-              scrollEnabled={false}
+              showsVerticalScrollIndicator={false}
               style={styles.listaTratamentos}
             />
           )}
@@ -471,14 +566,60 @@ const styles = StyleSheet.create({
     marginTop: spacing.sm,
   },
   tratamentoItem: {
-    flexDirection: 'row',
-    alignItems: 'center',
     paddingVertical: spacing.sm,
     borderBottomWidth: 1,
     borderBottomColor: colors.border,
+  },
+
+    tratamentoLinha: {
+    flexDirection: 'row',
+    alignItems: 'center',
     gap: spacing.sm,
   },
-  tratamentoIcone: {
+  acoesDose: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: spacing.sm,
+    marginTop: spacing.sm,
+    paddingLeft: 36 + spacing.sm,
+  },
+  botaoTomei: {
+    minHeight: 36,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 4,
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    backgroundColor: colors.primary,
+  },
+  botaoTomeiTexto: {
+    color: '#FFFFFF',
+    fontSize: typography.size.sm,
+    fontWeight: '700',
+  },
+  botaoNaoTomei: {
+    minHeight: 36,
+    justifyContent: 'center',
+    paddingHorizontal: spacing.md,
+    borderRadius: radius.md,
+    borderWidth: 1,
+    borderColor: colors.border,
+  },
+  botaoNaoTomeiTexto: {
+    color: colors.textSecondary,
+    fontSize: typography.size.sm,
+    fontWeight: '600',
+  },
+  desfazerTexto: {
+    color: colors.primaryDark,
+    fontSize: typography.size.sm,
+    fontWeight: '700',
+  },
+  botaoDesabilitado: {
+    opacity: 0.5,
+  },
+  
+    tratamentoIcone: {
     width: 36,
     height: 36,
     borderRadius: 18,
